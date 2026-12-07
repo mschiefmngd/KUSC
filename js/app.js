@@ -5,7 +5,7 @@
 import * as FB from "./fb.js";
 /* 마스터 보기: 다른 학회원의 화면을 그대로 보되, 아무것도 바꾸지 못하게 쓰기 함수를 막음 */
 const WRITES = new Set(["updateProfile","saveDiag","markProgress","deleteMe","submitRequest","deleteRequest","joinMember","setRsvp",
-  "addPost","updatePost","deletePost","addComment","deleteComment","submitFeedback","setAttendance","setGoalTrack"]);
+  "addPost","updatePost","deletePost","addComment","deleteComment","submitFeedback","setAttendance","setGoalTrack","selfCheckin"]);
 const F = new Proxy(FB, { get(t, k){
   if(WRITES.has(k) && typeof S!=="undefined" && S.prof && S.prof.viewAs && !inExec()) return async()=>{ throw {code:"view-only"}; };
   return t[k]; } });
@@ -313,6 +313,7 @@ const NAV_IC = {
   me:'<circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.9-3.6 3.8-5.6 7.2-5.6s6.3 2 7.2 5.6"/>',
   exec:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'
 };
+NAV_IC.scan='<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16"/>';
 const navSvg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${NAV_IC[k]}</svg>`;
 /* 위쪽 메뉴 (휴대폰에서는 아래 탭 막대) */
 function setNav(){
@@ -680,7 +681,7 @@ async function viewHome(){
   <section class="M-hero"><i class="L-grain"></i><i class="L-glow"></i><div class="mw">
     <div class="M-hg"><div><p class="M-k"><i></i>${kicker}</p><h1>${esc(p.name)} 님,<br><span id="todoH">반가워요.</span></h1>
       <a class="M-todo" id="todo" href="#home" hidden></a></div>
-      <div class="flipw"><button class="flip" id="flip" aria-label="회원증 뒤집기">${memberCard(p)}${memberCardBack(p)}</button><p class="fcap">${p.master?"마스터 카드예요. 누르면 뒷면이 나와요":"회원증을 누르면 뒷면에 출석 QR이 나와요"}</p></div></div>
+      <div class="flipw"><button class="flip" id="flip" aria-label="회원증 뒤집기">${memberCard(p)}${memberCardBack(p)}</button><p class="fcap">${p.master?"마스터 카드예요. 누르면 뒷면이 나와요":"회원증을 누르면 뒷면에 출석 QR이 나와요"}</p>${p.master?"":`<button class="M-scan" id="scanMe" type="button">${navSvg("scan")}강의장 화면의 출석 QR 찍기</button>`}</div></div>
     <div class="M-stat">
       <div><small>다음 일정</small><b id="stEv">-</b><span id="stEvT">불러오는 중</span></div>
       <div><small>들은 강의</small><b id="stLec">-</b><span id="stLecT">불러오는 중</span></div>
@@ -718,6 +719,7 @@ async function viewHome(){
   /* 회원증 뒤집기 */
   const fl=$("#flip"); if(fl) fl.onclick=()=>fl.classList.toggle("on");
   cardQR();
+  const sm=$("#scanMe"); if(sm) sm.onclick=()=>scanOverlay();
   glossFollow();
   /* 오늘 할 일: 진단 → 후기 → 회비 → 다음 일정 순서로 하나만 */
   const todos=[];
@@ -1690,12 +1692,80 @@ async function xFeedback(box){
   };
 }
 
+/* ───── 학회원: 강의장 화면의 출석 QR을 앱 안에서 찍기 ───── */
+async function camStart(v){ const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}); v.srcObject=stream; try{ await v.play(); }catch(e){} return stream; }
+function camLoop(v, cv, onText, alive){ const cx=cv.getContext("2d",{willReadFrequently:true});
+  const tick=()=>{ if(!alive()) return;
+    if(v.readyState>=2&&v.videoWidth){ const sc=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight)); cv.width=v.videoWidth*sc|0; cv.height=v.videoHeight*sc|0;
+      cx.drawImage(v,0,0,cv.width,cv.height); const r=jsQR(cx.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height,{inversionAttempts:"dontInvert"}); if(r&&r.data&&onText(r.data)===true) return; }
+    setTimeout(tick,160); };
+  tick(); }
+const CK_RE=/#ck\/([^/?#\s]+)\/([A-Za-z0-9]+)/;
+async function scanOverlay(){
+  try{ await loadJs(QR_READ); }catch(e){ return alert("QR 읽기 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."); }
+  const o=document.createElement("div"); o.className="scanov"; o.setAttribute("role","dialog"); o.setAttribute("aria-label","출석 QR 찍기");
+  o.innerHTML=`<div class="scanov-in"><p class="scanov-t">강의장 화면의 출석 QR을<br>네모 안에 맞춰 주세요</p><div class="scan-v"><video playsinline muted></video><i></i></div><canvas hidden></canvas>
+    <p class="scan-msg" aria-live="polite"></p><button class="btn sec" type="button">닫기</button></div>`;
+  document.body.appendChild(o); document.body.style.overflow="hidden";
+  let stream=null, live=true; const close=()=>{ live=false; try{ stream&&stream.getTracks().forEach(t=>t.stop()); }catch(e){} o.remove(); document.body.style.overflow=""; };
+  o.querySelector("button").onclick=close; window.addEventListener("hashchange",close,{once:true});
+  try{ stream=await camStart(o.querySelector("video")); }catch(e){ o.querySelector(".scan-msg").textContent="카메라를 쓸 수 없어요. 브라우저 설정에서 이 사이트의 카메라 권한을 허용해 주세요."; return; }
+  camLoop(o.querySelector("video"), o.querySelector("canvas"), t=>{ const m=CK_RE.exec(t);
+    if(!m){ o.querySelector(".scan-msg").textContent="KUSC 출석 QR이 아니에요"; return; }
+    location.hash=`#ck/${m[1]}/${m[2]}`; return true; }, ()=>live);
+}
+/* 학회원: 출석 QR로 들어온 화면 (휴대폰 기본 카메라로 찍어도 여기로 옴) */
+async function viewCheckin(){
+  const m=/^#ck\/([^/]+)\/([A-Za-z0-9]+)/.exec(location.hash||""), p=S.prof;
+  const shell=(h,body,btns)=>{ app.className="pg"; app.innerHTML=header("출석 확인","")+`<section class="card ckres"><h2>${h}</h2>${body}<div class="row">${btns||""}</div></section>`+foot();
+    const r=$("#ckAgain"); if(r) r.onclick=()=>scanOverlay(); };
+  const again=`<button class="btn pri" id="ckAgain">다시 찍기</button><a class="btn sec" href="#home">내 공간으로</a>`;
+  if(!m) return shell("출석 QR을 읽지 못했어요",`<p class="desc">강의장 화면의 QR을 다시 찍어 주세요.</p>`,again);
+  if(!p) return shell("학회원 가입이 필요해요",`<p class="desc">출석은 가입한 학회원만 할 수 있어요.<br>가입을 마친 뒤 다시 찍어 주세요.</p>`,`<a class="btn pri" href="#join">가입하러 가기</a>`);
+  if(p.master) return shell("마스터 계정은 출석 대상이 아니에요",`<p class="desc">학회원 계정으로 찍으면 출석이 기록돼요.</p>`,`<a class="btn sec" href="#home">내 공간으로</a>`);
+  if(p.viewAs) return shell("마스터 보기에서는 출석하지 않아요",`<p class="desc">읽기 전용 화면이라 기록을 남기지 않아요.</p>`,`<a class="btn sec" href="#home">내 공간으로</a>`);
+  const [, ev, code]=m, uid=S.user.uid;
+  app.className="pg"; app.innerHTML=header("출석 확인","")+`<section class="card ckres"><div class="skel"></div></section>`+foot();
+  let E=null; try{ E=(await load("events",F.listEvents)).find(e=>e.id===ev)||null; }catch(e){}
+  const name=E?`${ymd(E.date)} ${esc(E.title)}`:"이번 일정";
+  const had=await F.getMyCheckin(ev,uid);
+  if(had) return shell("이미 출석했어요",`<p class="ckev">${name}</p><p class="desc">${hm(had.at)}에 출석이 기록되어 있어요.</p>`,`<a class="btn pri" href="#home">내 공간으로</a>`);
+  try{ await F.selfCheckin(ev,uid,p.name,code); history.replaceState(null,"",`#ck/${ev}/done`);
+    if(navigator.vibrate) navigator.vibrate(60);
+    return shell("출석했어요",`<p class="ckev">${name}</p><p class="desc">${esc(p.name)} 님 출석이 기록됐어요.</p>`,`<a class="btn pri" href="#home">내 공간으로</a>`); }
+  catch(e){ return shell("QR이 바뀌었어요",`<p class="ckev">${name}</p><p class="desc">화면의 QR은 20초마다 바뀌어요.<br>지금 화면에 떠 있는 QR을 다시 찍어 주세요.</p><p class="hint">출석 받기가 끝난 일정이면 임원진에게 직접 체크를 부탁해 주세요.</p>`,again); }
+}
+
 /* ───── 출석 확인: 회원증 QR을 카메라로 찍거나 명단에서 직접 체크 ───── */
 let SCAN=null;
 function stopScan(){ if(!SCAN) return; clearTimeout(SCAN.to); try{ SCAN.stream.getTracks().forEach(t=>t.stop()); }catch(e){} SCAN=null;
   const b=$("#scanBox"), g=$("#scanGo"); if(b) b.hidden=true; if(g) g.hidden=false; }
 window.addEventListener("hashchange",stopScan);
 const hm = x => { const d=toD(x); return d&&!isNaN(d) ? `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}` : "방금"; };
+/* 임원진: 화면에 띄우는 출석 QR. 20초마다 새 코드를 저장하고 그 코드로 QR을 다시 그림 */
+async function screenQR(E, total, onClose){
+  try{ await loadJs(QR_MAKE); }catch(e){ return alert("QR 도구를 불러오지 못했어요."); }
+  const o=document.createElement("div"); o.className="scrqr"; o.setAttribute("role","dialog"); o.setAttribute("aria-label","출석 QR");
+  o.innerHTML=`<div class="scrqr-l"><p class="scrqr-k">KUSC 출석 확인</p><h2>${esc(E.title)}</h2><p class="scrqr-d">${ymd(E.date)}${E.time?" "+esc(E.time):""}${E.place?", "+esc(E.place):""}</p>
+    <ol class="scrqr-how"><li>휴대폰 카메라나 KUSC 앱의 <b>출석 QR 찍기</b>로 찍어요</li><li>열린 화면에서 출석했어요가 뜨면 끝이에요</li></ol>
+    <div class="scrqr-n"><small>지금까지 출석</small><b id="sqN">-</b></div><p class="scrqr-t" id="sqT"></p>
+    <button class="btn sec" type="button" id="sqX">출석 받기 끝내기</button></div><div class="scrqr-r"><div class="scrqr-box" id="sqQ"></div><p id="sqS">QR을 만드는 중이에요</p></div>`;
+  document.body.appendChild(o); document.body.style.overflow="hidden";
+  try{ await document.documentElement.requestFullscreen(); }catch(e){}
+  const rnd=()=>{ const a=new Uint8Array(8); crypto.getRandomValues(a); return [...a].map(x=>"abcdefghjkmnpqrstuvwxyz23456789"[x%31]).join(""); };
+  const base=location.origin+location.pathname.replace(/[^/]*$/,"");
+  let code="", live=true, left=20, T1=null, T2=null;
+  const turn=async()=>{ const prev=code, next=rnd();
+    try{ await F.setScreenCode(E.id,next,prev); code=next; }catch(e){ $("#sqS").textContent=authMsg(e); return; }
+    const q=qrcode(0,"M"); q.addData(`${base}#ck/${E.id}/${code}`); q.make(); $("#sqQ").innerHTML=q.createSvgTag({cellSize:6,margin:0,scalable:true,alt:"출석 QR"}); left=20; };
+  const count=async()=>{ try{ const n=(await F.listCheckins(E.id)).length; $("#sqN").innerHTML=`${n}<sub>/ ${total}명</sub>`; }catch(e){} };
+  const tickS=()=>{ if(!live) return; $("#sqS").textContent=`${left}초 뒤에 QR이 바뀌어요`; left=Math.max(0,left-1); };
+  const close=async()=>{ if(!live) return; live=false; clearInterval(T1); clearInterval(T2); o.remove(); document.body.style.overflow="";
+    try{ if(document.fullscreenElement) await document.exitFullscreen(); }catch(e){} try{ await F.closeScreenCode(E.id); }catch(e){} onClose&&onClose(); };
+  $("#sqX").onclick=close; window.addEventListener("hashchange",close,{once:true});
+  await turn(); count(); tickS();
+  T1=setInterval(()=>{ turn(); count(); },20000); T2=setInterval(tickS,1000);
+}
 async function xAtt(box){
   stopScan();
   const [evs, users] = await Promise.all([load("events",F.listEvents,1), F.listUsers()]);
@@ -1709,9 +1779,9 @@ async function xAtt(box){
   box.innerHTML = `${blocked?`<section class="card"><p class="err" style="display:block">출석 기록을 읽을 권한이 없어요.<br>관리자가 Firebase 보안 규칙에 출석 확인(checkins) 부분을 추가해야 쓸 수 있어요.</p></section>`:""}
   <section class="card">
     <h2>출석 확인</h2>
-    <p class="desc">학회원이 회원증을 눌러 뒷면의 QR을 보여 주면, 이 화면의 카메라로 찍어요.<br>휴대폰이 없거나 카메라가 안 되면 아래 명단에서 직접 체크해요.</p>
+    <p class="desc">출석은 세 가지 방법으로 받아요.</p><ul class="ckways"><li><b>화면에 출석 QR 띄우기</b>노트북이나 빔프로젝터에 큰 QR을 띄우면, 학회원이 각자 휴대폰으로 찍어서 출석해요. QR은 20초마다 바뀌어요.</li><li><b>회원증 QR 찍기</b>학회원이 회원증 뒷면의 QR을 보여 주면, 이 휴대폰 카메라로 찍어요.</li><li><b>직접 체크</b>휴대폰이 없거나 카메라가 안 되면 아래 명단에서 눌러요.</li></ul>
     <div class="field"><label class="l" for="attEv">일정</label><select id="attEv">${E.map(e=>`<option value="${e.id}" ${e.id===pick.id?"selected":""}>${ymd(e.date)} ${esc(e.title)}</option>`).join("")}</select></div>
-    <div class="att-big"><div><small>출석</small><b id="attN"></b><span id="attR"></span></div><button class="btn pri" id="scanGo">카메라로 출석 받기</button></div>
+    <div class="att-big"><div><small>출석</small><b id="attN"></b><span id="attR"></span></div><div class="att-go"><button class="btn pri" id="showGo">화면에 출석 QR 띄우기</button><button class="btn line" id="scanGo">회원증 QR 찍기</button></div></div>
     <div class="scan" id="scanBox" hidden><div class="scan-v"><video id="scanV" playsinline muted></video><i></i></div><canvas id="scanC" hidden></canvas>
       <p class="scan-msg" id="scanM">QR을 네모 안에 맞춰 주세요</p><button class="btn sec sm" id="scanStop">카메라 끄기</button></div>
     <p class="hint">출석률 = 출석한 학회원 수 ÷ 가입한 학회원 수<br>가입한 학회원 중 몇 명이 왔는지를 백분율로 나타낸 값이에요.</p>
@@ -1734,6 +1804,7 @@ async function xAtt(box){
     catch(e){ say(authMsg(e),"bad"); } };
   $("#attEv").onchange=e=>{ S.attEv=e.target.value; xAtt(box); };
   $("#scanStop").onclick=stopScan;
+  $("#showGo").onclick=()=>screenQR(pick, U.length, ()=>xAtt(box));
   $("#scanGo").onclick=async()=>{
     try{ await loadJs(QR_READ); }catch(e){ return alert("QR 읽기 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."); }
     let stream; try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}); }
@@ -1817,9 +1888,11 @@ async function render(){
   const {r, arg} = route();
   window.onscroll=null; document.body.style.overflow="";
   if(MODE==="exec") return renderExecDoor();
+  if(!S.user && r==="ck"){ await viewLanding(); try{ openLogin(); }catch(e){} return; }
   if(r==="main" || !S.user && r!=="about") return viewLanding();   /* 사이트 첫 화면은 누구에게나 홈페이지 */
   app.className="pg";
   if(r==="about") return viewAbout();
+  if(r==="ck") return viewCheckin();
   if(r==="exec"){ if(S.role) return viewExec(); location.hash="#home"; return; }
   if(!S.prof){
     if(r==="join"){ if(S.join) S.join.force=true; }

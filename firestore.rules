@@ -113,12 +113,28 @@ service cloud.firestore {
     }
 
     // 출석 확인 (회원증 QR): 임원진이 찍어서 남기고, 학회원은 자기 기록만 읽음
+    // 화면 출석 코드: 임원진만 읽고 씀. 학회원은 규칙 안에서만 대조됨
+    function screenOk(ev, code) {
+      let c = get(/databases/$(db)/documents/ckcodes/$(ev)).data;
+      return c.open == true && code is string && code.size() >= 6 && (code == c.code || code == c.prev);
+    }
     match /checkins/{id} {
       allow read: if isExec() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow create, update: if isExec()
+      allow create: if (isExec()
+          && request.resource.data.uid is string
+          && id == request.resource.data.ev + '_' + request.resource.data.uid)
+        || (isMember()
+          && request.resource.data.uid == request.auth.uid
+          && id == request.resource.data.ev + '_' + request.auth.uid
+          && request.resource.data.how == 'screen'
+          && screenOk(request.resource.data.ev, request.resource.data.code));
+      allow update: if isExec()
         && request.resource.data.uid is string
         && id == request.resource.data.ev + '_' + request.resource.data.uid;
       allow delete: if isExec();
+    }
+    match /ckcodes/{ev} {
+      allow read, write: if isExec();
     }
 
     // 이번 학기 들은 강의 (설문에서 고른 회차): 본인과 관리자만

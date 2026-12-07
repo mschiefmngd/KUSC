@@ -253,3 +253,7 @@ export async function listCheckins(ev) { const s = await getDocs(query(collectio
 export const setCheckin = (ev, uid, name, how) => setDoc(doc(db, "checkins", ckId(ev, uid)), { ev, uid, name: name || "", how: how || "qr", at: now(), by: auth.currentUser ? auth.currentUser.uid : "" });
 export const deleteCheckin = (ev, uid) => deleteDoc(doc(db, "checkins", ckId(ev, uid)));
 export async function getMyCheckin(ev, uid) { try { const s = await getDoc(doc(db, "checkins", ckId(ev, uid))); return s.exists() ? s.data() : null; } catch (e) { return null; } }
+/* 화면 출석: 임원진이 띄운 QR(20초마다 바뀌는 코드)을 학회원이 찍어서 스스로 출석. 코드 원본은 임원진만 읽을 수 있음 */
+export const setScreenCode = (ev, code, prev) => setDoc(doc(db, "ckcodes", ev), { code, prev: prev || "", open: true, at: now() });
+export const closeScreenCode = ev => setDoc(doc(db, "ckcodes", ev), { open: false, at: now() }, { merge: true });
+export const selfCheckin = (ev, uid, name, code) => setDoc(doc(db, "checkins", ckId(ev, uid)), { ev, uid, name: name || "", how: "screen", code, at: now() });
