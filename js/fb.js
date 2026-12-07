@@ -10,7 +10,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, getDocs, collection,
-  query, orderBy, limit, writeBatch, serverTimestamp, deleteField, increment, arrayUnion
+  query, where, orderBy, limit, writeBatch, serverTimestamp, deleteField, increment, arrayUnion
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -246,3 +246,10 @@ export async function syncRosterDiag() {
   }
   return n;
 }
+
+/* 출석 확인: 임원진이 학회원 회원증의 QR을 찍으면 일정별로 한 줄씩 남음. 쓰기는 임원진만, 읽기는 임원진과 본인 */
+const ckId = (ev, uid) => `${ev}_${uid}`;
+export async function listCheckins(ev) { const s = await getDocs(query(collection(db, "checkins"), where("ev", "==", ev))); return s.docs.map(d => ({ id: d.id, ...d.data() })); }
+export const setCheckin = (ev, uid, name, how) => setDoc(doc(db, "checkins", ckId(ev, uid)), { ev, uid, name: name || "", how: how || "qr", at: now(), by: auth.currentUser ? auth.currentUser.uid : "" });
+export const deleteCheckin = (ev, uid) => deleteDoc(doc(db, "checkins", ckId(ev, uid)));
+export async function getMyCheckin(ev, uid) { try { const s = await getDoc(doc(db, "checkins", ckId(ev, uid))); return s.exists() ? s.data() : null; } catch (e) { return null; } }

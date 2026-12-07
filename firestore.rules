@@ -112,6 +112,15 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // 출석 확인 (회원증 QR): 임원진이 찍어서 남기고, 학회원은 자기 기록만 읽음
+    match /checkins/{id} {
+      allow read: if isExec() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create, update: if isExec()
+        && request.resource.data.uid is string
+        && id == request.resource.data.ev + '_' + request.resource.data.uid;
+      allow delete: if isExec();
+    }
+
     // 이번 학기 들은 강의 (설문에서 고른 회차): 본인과 관리자만
     match /attendance/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());

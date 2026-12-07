@@ -987,3 +987,31 @@ main.pg .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .mc-master .mc-b .r b{color:var(--mint)}
 .flip .mc.mc-master{box-shadow:inset 0 0 0 1px rgba(191,230,207,.38),0 40px 60px -30px rgba(0,0,0,.8)}
 .gav.mc-master{box-shadow:inset 0 0 0 1px rgba(191,230,207,.5)}
+
+/* 회원증 뒷면 출석 QR */
+.mc-qr{display:flex;align-items:center;gap:16px}
+.qrb{width:clamp(104px,30%,140px);aspect-ratio:1;flex:none;background:#fff;border-radius:12px;padding:8px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.qrb svg{position:static!important;width:100%!important;height:100%!important;display:block}
+.qrb em{font-style:normal;font-size:12.5px;font-weight:700;text-align:center;line-height:1.4;color:var(--sub)}
+.qrt{display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.5;opacity:.92}
+.qrt b{font-size:17px;font-weight:800;letter-spacing:-.02em;opacity:1}
+.qrt b.ok{color:var(--mint);font-size:16px}
+/* 운영실 출석 확인 */
+.att-big{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:26px;padding-top:20px;border-top:2px solid var(--ink)}
+.att-big small{display:block;font-size:15px;color:var(--sub);font-weight:600}
+.att-big b{display:block;font-size:clamp(52px,8vw,88px);font-weight:800;letter-spacing:-.06em;line-height:1;margin-top:6px}
+.att-big b sub{font-size:.34em;vertical-align:baseline;color:var(--sub);margin-left:6px;letter-spacing:-.02em}
+.att-big span{display:block;font-size:15px;color:var(--ku);font-weight:700;margin-top:8px}
+.scan{margin-top:22px}
+.scan-v{position:relative;border-radius:22px;overflow:hidden;background:#000;aspect-ratio:3/4;max-width:420px}
+.scan-v video{width:100%;height:100%;object-fit:cover;display:block}
+.scan-v i{position:absolute;inset:18%;border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.scan-msg{margin:14px 0 12px;font-size:18px;font-weight:700;letter-spacing:-.03em}
+.scan-msg.ok{color:var(--ku)}.scan-msg.bad{color:#C2410C}.scan-msg.same{color:var(--sub)}
+.att-list{margin-top:18px;border-top:2px solid var(--ink)}
+.att-r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.att-n b{display:block;font-size:17px;font-weight:700}.att-n small{font-size:13.5px;color:var(--sub)}
+.att-s{font-size:14px;color:var(--mute);white-space:nowrap}
+.att-r.on .att-s{color:var(--ku);font-weight:700}
+.att-r .btn.line{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px #C9D0CC;border:0}
+@media (max-width:520px){.att-r{grid-template-columns:minmax(0,1fr) auto}.att-s{grid-column:1;grid-row:2;margin-top:-6px}.att-r .btn{grid-column:2;grid-row:1/3}}
