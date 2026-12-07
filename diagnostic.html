@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>역량을 전략적으로</title>
-<meta name="theme-color" content="#F2F4F6">
+<meta name="theme-color" content="#F2F3F0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="전략 진단">
 <link rel="manifest" href="manifest.json">
@@ -122,7 +122,7 @@ h1 i{font-style:normal;color:var(--pen)}
 .goal ul{list-style:none;margin:0;padding:0}
 .goal ul li{position:relative;padding:0 0 9px 15px;color:var(--ink-60)}
 .goal ul li:last-child{padding-bottom:0}
-.goal ul li:before{content:"·";position:absolute;left:2px;color:var(--pen);font-weight:700}
+.goal ul li:before{content:"-";position:absolute;left:2px;color:var(--pen);font-weight:700}
 .goal ul li b{color:var(--ink);font-weight:400}
 
 details.exp{border-bottom:1px dashed var(--rule);transition:background .15s}
@@ -265,9 +265,39 @@ details.exp summary{font-weight:600}
 .field input.lock,.field select.lock{background:#EEF1F4;color:#6B7684;cursor:default;pointer-events:none}
 .field select.lock{-webkit-appearance:none;appearance:none;opacity:1}
 </style>
+<style id="kusc-2026">
+/* 2026-12 새 톤: 종이 흰색 바탕, 숲빛 검정 글자, 건국대 초록. 그림자 대신 얇은 선 */
+:root{--desk:#F2F3F0;--ink:#0B0F0D;--ink-60:#47504B;--ink-30:#6A736E;--rule:#DDE1DE;--pen:#0B6B43;--pen-soft:rgba(11,107,67,.08);--tint:#F2F3F0;--tint2:#E4F3EB;color-scheme:light}
+html,body{background:var(--desk);color:var(--ink);letter-spacing:-.012em}
+.sheet{box-shadow:none;border:1px solid var(--rule);border-radius:24px;max-width:760px}
+h1{font-size:clamp(40px,6vw,60px);letter-spacing:-.06em;line-height:1.05;font-weight:800}
+.rtitle{font-size:clamp(28px,4vw,40px);letter-spacing:-.05em;line-height:1.15}
+.qtext{font-size:clamp(22px,3vw,28px);letter-spacing:-.04em;line-height:1.4}
+.note{font-weight:700}
+.lede{font-size:17px;color:var(--ink-60)}
+.opt{border:1.5px solid #C9D0CC;border-radius:16px;padding:17px 20px;font-size:16.5px;background:#fff}
+.opt:hover{border-color:var(--ink);background:#fff}
+.opt:hover .k{color:var(--ink)}
+.opt .k{color:var(--ink-30);font-weight:800}
+.chk label,.radio label{border:1.5px solid #C9D0CC;border-radius:14px}
+.btn{background:var(--ink);border-radius:999px;font-weight:700;padding:17px 28px}
+.btn:hover{background:#26302B}
+.btn.alt,.btn.restart{background:#ECEEEC;color:var(--ink)}
+.btn.alt:hover,.btn.restart:hover{background:#E1E5E2}
+.btn.ghostpen{background:#E4F3EB;color:#08553A}
+.card{background:var(--tint);border-radius:18px}
+.card.hl{background:#E4F3EB}
+.goal{border:0;border-top:2px solid var(--ink);border-radius:0;padding:20px 0 6px}
+.blabel{font-size:clamp(20px,2.4vw,26px);letter-spacing:-.04em}
+.field input,.field select,.pw{background:transparent;border:0;border-bottom:1.5px solid #C9D0CC;border-radius:0;padding-left:2px}
+.field input:focus,.field select:focus,.pw:focus{background:transparent;border-color:var(--ink)}
+.prog{background:#E3E7E4}
+.homelink{font-weight:700;color:var(--ink)}
+@media(max-width:600px){.sheet{border:0;border-radius:0}h1{font-size:40px}}
+</style>
 </head>
 <body>
-<div id="offbadge">오프라인이에요 · 응답은 저장해뒀다가 자동으로 전송합니다</div>
+<div id="offbadge">오프라인이에요, 응답은 저장해뒀다가 자동으로 전송합니다</div>
 <div class="sheet">
   <div class="prog"><i id="prog"></i></div>
   <div id="app" class="pad"></div>
@@ -310,7 +340,7 @@ const Q=[
  o:[["단톡방에 \"결정된 게 뭐였죠?\" 하고 물어본다",0],
     ["처음부터 끝까지 읽으면서 결정된 내용이 나올 때마다 순서대로 받아 적는다",8],
     ["정해진 것과 아직 안 정해진 것, 두 덩어리로 나눠서 적는다",16],
-    ["장소·날짜·회비·준비물 칸을 먼저 만들어두고, 읽으면서 칸을 채운다",25]],
+    ["장소, 날짜, 회비, 준비물 칸을 먼저 만들어두고, 읽으면서 칸을 채운다",25]],
  e:["가장 좋은 선택은 <q>칸을 먼저 만들어두고 채운다</q>예요. <b>안 채워진 칸이 곧 '아직 안 정해진 것'으로 저절로 드러납니다.</b>",
     "<q>순서대로 받아 적는다</q>는 300개를 다 읽으니 노동량은 제일 많은데, 시간순으로 옮기면 빠진 게 안 보여요. 회의록과 보고서의 차이가 정확히 이겁니다.",
     "<q>두 덩어리로 나눠서 적는다</q>는 분류를 했다는 점에서 한 걸음 나아갔어요. 다만 어떤 항목이 필요한지는 여전히 안 보입니다.",
@@ -475,19 +505,19 @@ const ITEMS=[
  ["toeic","토익 850 이상 또는 동등","언어"],["opic","오픽 AL 또는 토스 7","언어"],
  ["excel","엑셀 시나리오 모델 제작 가능","도구"],["sql","SQL 또는 파이썬 기초","도구"],
  ["contest","공모전 수상","경험"],["intern","인턴 경험","경험"],
- ["side","창업 또는 사이드 프로젝트","경험"],["exec","학회·동아리 임원","경험"]
+ ["side","창업 또는 사이드 프로젝트","경험"],["exec","학회, 동아리 임원","경험"]
 ];
 const ITEM_NAME={gpa35:"학점 3.5 이상",gpa37:"학점 3.7 이상"};ITEMS.forEach(([k,v])=>ITEM_NAME[k]=v);
 
 const RX={
  finance:{t:"재무제표를 직접 읽어보기",
   why:"회계원리와 재무관리는 전공필수라 다 듣기 때문에 신호가 되지 않아요. <b>심화 과목을 전공선택으로 들었는지</b>가 실제로 갈리는 지점입니다.",
-  how:"중급회계·고급회계 같은 심화 회계 과목과, 투자론을 넘어선 재무 심화 과목(기업재무·재무제표분석 등)을 한 학기에 하나씩 채워보세요. 그리고 강의만 듣고 끝내지 마세요. 관심 있는 상장사 하나를 정해 DART에서 최근 3개년 사업보고서를 직접 열어보는 게 핵심이에요.",
+  how:"중급회계, 고급회계 같은 심화 회계 과목과, 투자론을 넘어선 재무 심화 과목(기업재무, 재무제표분석 등)을 한 학기에 하나씩 채워보세요. 그리고 강의만 듣고 끝내지 마세요. 관심 있는 상장사 하나를 정해 DART에서 최근 3개년 사업보고서를 직접 열어보는 게 핵심이에요.",
   goal:"매출과 영업이익이 왜 그렇게 변했는지 본인 말로 설명할 수 있는 상태",
   trap:"강의만 듣고 실제 재무제표는 한 번도 안 열어보는 것"},
  excel:{t:"시나리오 모델 하나 완성하기",
   why:"AI가 수식을 다 짜주는 지금, 어떤 값을 가정으로 둘지 정하는 것만 사람의 몫으로 남았어요.",
-  how:"매출을 두 변수로 쪼개고(손님 수 × 객단가), 비용을 고정비와 변동비로 나누고, 모든 가정을 별도 시트로 빼세요. 그다음 낙관·기본·비관 세 시나리오를 드롭다운으로 전환되게 만들면 됩니다. 수식은 AI한테 맡기고, 대신 완성된 모델을 주면서 \"현실성 없는 가정을 지적해달라\"고 시켜보세요.",
+  how:"매출을 두 변수로 쪼개고(손님 수 × 객단가), 비용을 고정비와 변동비로 나누고, 모든 가정을 별도 시트로 빼세요. 그다음 낙관, 기본, 비관 세 시나리오를 드롭다운으로 전환되게 만들면 됩니다. 수식은 AI한테 맡기고, 대신 완성된 모델을 주면서 \"현실성 없는 가정을 지적해달라\"고 시켜보세요.",
   goal:"가정을 10% 바꿨을 때 영업이익이 몇 % 변하는지 표로 정리된 파일 하나",
   trap:"시나리오를 만들되 가정을 하나씩만 바꾸는 것. 불황이면 매출만 주는 게 아니라 원가율도 같이 올라요"},
  english:{t:"영어 면접 버틸 수준까지",
@@ -536,8 +566,8 @@ const RX={
   goal:"결론 한 문장 + 근거 세 개 구조로 열 편",
   trap:"AI한테 요약을 시키는 것. 본인이 먼저 쓰고 AI한테 \"빠진 게 뭐냐\"를 묻는 순서여야 훈련이 돼요"},
  gpa:{t:"학점 보완, 아니면 상쇄 전략",
-  why:"IB·PE·컨설팅은 학점이 서류 필터로 작동해요. 3.5가 최소선, 3.7이 안전선입니다.",
-  how:"이미 낮다면 남은 학기로 올리는 건 산술적 한계가 있어요. 그 경우엔 인턴·공모전·어학으로 상쇄하는 전략이 맞습니다.",
+  why:"IB, PE, 컨설팅은 학점이 서류 필터로 작동해요. 3.5가 최소선, 3.7이 안전선입니다.",
+  how:"이미 낮다면 남은 학기로 올리는 건 산술적 한계가 있어요. 그 경우엔 인턴, 공모전, 어학으로 상쇄하는 전략이 맞습니다.",
   goal:"졸업 시점 3.5 이상, 또는 상쇄 항목 두 개 이상",
   trap:"학점만 올리려다 다른 걸 아무것도 못 쌓는 것"}
 };
@@ -551,20 +581,20 @@ const AXFIX=[
  opts:["조별과제에서 자료 조사 말고 <b>목차 짜는 역할</b>을 맡아보세요. 남들이 제일 안 하려는 역할인데 가장 많이 늘어요.",
    "회의 전에 아젠다를 먼저 만들어 공유해보세요. 30분이면 되는데 회의가 실제로 짧아집니다.",
    "수업 필기를 시간순이 아니라 항목별로 바꿔보세요. 비어 있는 칸이 곧 이해 못 한 부분이에요.",
-   "읽은 아티클을 문제·원인·해법 세 덩어리로 정리해보세요. 주 1회면 충분해요.",
+   "읽은 아티클을 문제, 원인, 해법 세 덩어리로 정리해보세요. 주 1회면 충분해요.",
    "학회에서 2인 1조로 이슈 트리 그리기 연습을 시작해보세요."],
  goal:"어떤 과제를 받아도 착수 전에 목차부터 만드는 게 몸에 밴 상태",
  trap:"프레임워크를 외워서 얹는 것. 매번 그 문제에 맞는 구조를 새로 만들어야 해요"},
 
 {t:"숫자로 분해하는 감각 만들기",
  why:"수치화는 계산 실력이 아니라 <b>무엇을 무엇으로 나눌지 아는 감각</b>이에요. 실제 숫자를 만져봐야 늘어요.",
- opts:["동아리나 알바에서 <b>정산·회계 역할</b>을 자원해보세요. 가장 빠른 길입니다.",
+ opts:["동아리나 알바에서 <b>정산, 회계 역할</b>을 자원해보세요. 가장 빠른 길입니다.",
    "카페나 식당에 갈 때마다 좌석 수 × 회전율 × 객단가로 일매출을 추정해보세요.",
    "관심 있는 브랜드 하나를 골라 '한 개 팔면 얼마 남을까'를 따져보세요. 주 1회 15분.",
-   "엑셀로 시나리오 모델 하나를 완성해보세요. 가정을 별도 시트로 빼고 낙관·기본·비관을 전환되게.",
+   "엑셀로 시나리오 모델 하나를 완성해보세요. 가정을 별도 시트로 빼고 낙관, 기본, 비관을 전환되게.",
    "관심 상장사의 3개년 사업보고서를 DART에서 직접 열어보세요."],
  goal:"어떤 사업이든 매출을 두 개 이상의 변수로 쪼개서 설명할 수 있는 상태",
- trap:"계산은 하는데 분모를 안 보는 것. 총액이 아니라 1인당·1개당으로 봐야 원인이 나와요"},
+ trap:"계산은 하는데 분모를 안 보는 것. 총액이 아니라 1인당, 1개당으로 봐야 원인이 나와요"},
 
 {t:"자료 없이 결론까지 가보기",
  why:"실무의 거의 전부가 불완전한 정보로 결론을 내는 일이에요. 이건 매일 5분으로도 늘어요.",
@@ -579,7 +609,7 @@ const AXFIX=[
 {t:"남들이 못 가진 정보 가져오기",
  why:"정보 탐색은 검색을 많이 하는 게 아니라 <b>희소한 출처에 닿는 것</b>이에요.",
  opts:["<b>현직자 인터뷰를 한 달에 한 명씩</b> 해보세요. \"30분만 여쭤보고 싶다\"는 요청은 생각보다 잘 통합니다.",
-   "궁금한 게 생기면 검색 대신 1차 자료(공시·통계청·논문)부터 열어보세요.",
+   "궁금한 게 생기면 검색 대신 1차 자료(공시, 통계청, 논문)부터 열어보세요.",
    "산업 하나를 정해 주 1회 30분씩 6개월만 따라가보세요.",
    "커뮤니티 글을 볼 때 내용보다 <b>글쓴이가 누구인지</b> 먼저 확인하는 습관을 들이세요.",
    "학회에서 산업별 리서치 담당을 나눠 맡고 격주로 공유해보세요."],
@@ -591,10 +621,10 @@ const AXFIX=[
  opts:["<b>조별과제에서 발표를 맡아보세요.</b> 가장 확실하고 가장 빠른 방법이에요.",
    "<b>조장을 한 번 해보세요.</b> 의견이 갈릴 때 조율하는 경험은 여기서만 나옵니다.",
    "발표 자료를 만들 때 결론을 첫 장에 놓아보세요. 순서만 바꿔도 반응이 달라져요.",
-   "같은 내용을 10분·3분·1분 버전으로 각각 만들어보세요. 무엇을 남길지 기준이 생깁니다.",
+   "같은 내용을 10분, 3분, 1분 버전으로 각각 만들어보세요. 무엇을 남길지 기준이 생깁니다.",
    "누군가를 설득하기 전에 <b>'상대가 뭘 걱정할까'를 세 개 적어보세요.</b>",
    "한 장 요약을 주 1회. 읽은 것을 A4 한 장으로, 첫 줄에 결론.",
-   "학회나 동아리에서 외부 섭외·대외 협력 역할을 맡아보세요."],
+   "학회나 동아리에서 외부 섭외, 대외 협력 역할을 맡아보세요."],
  goal:"같은 내용을 상대와 상황에 따라 다르게 구성할 수 있는 상태",
  trap:"말을 잘하는 것과 헷갈리는 것. 핵심은 유창함이 아니라 상대 기준에 맞추는 거예요"},
 
@@ -604,7 +634,7 @@ const AXFIX=[
    "학회나 동아리 임원을 한 임기 채워보세요. 중간에 그만두기 어려운 구조가 도움이 됩니다.",
    "진행 상황을 주 단위로 공개하는 장치를 만들어보세요. 스터디, 노션, 뉴스레터 뭐든 좋아요.",
    "막혔을 때 그만두는 대신 <b>'방식을 하나만 바꿔본다'</b>는 규칙을 정해두세요.",
-   "끝난 활동마다 다섯 줄 회고를 남기세요. 상황·문제·선택·대안·결과."],
+   "끝난 활동마다 다섯 줄 회고를 남기세요. 상황, 문제, 선택, 대안, 결과."],
  goal:"시작한 것 중 최소 하나를 외부에 내놓아 누군가 실제로 써본 상태",
  trap:"버티기로만 해결하려는 것. 방식을 바꾸는 게 지구력이에요"}
 ];
@@ -692,13 +722,13 @@ function render(){
   /* 회원 사이트에서 로그인한 학회원: 기본 정보는 가입 정보로 채우고 바로 문항으로 */
   if(st.step==="profile"&&window.KUSC_PROFILE&&!window.KUSC_KNOWN&&!st.admin){st.profile={...window.KUSC_PROFILE};st.step="q";st.i=0;}
   if(st.step==="intro"){prog(0);
-    A.innerHTML=`<a class="homelink" href="./">← KUSC 홈</a><div class="stamp mono">진단지 · 약 8분</div>
+    A.innerHTML=`<a class="homelink" href="./">← KUSC 홈</a><div class="stamp mono">약 8분 걸려요</div>
       <h1>역량을<br><i>전략적으로</i></h1>
       <p class="lede">전략 직무는 점수로 줄 세우는 자리가 아니에요. <b>어떤 모양이냐가 어디에 맞는지를 결정합니다.</b></p>
       <p class="lede">일상에서 마주칠 법한 상황 17개를 드릴게요. 평소에 하던 대로 고르시면 돼요. 정답은 없지만 <b>실무에서 통하는 답은 있습니다.</b> 왜 그런지는 마지막에 전부 알려드릴게요 🙂</p>
       <div class="note">✏️ 오래 고민하지 마세요. 첫 감이 제일 정확해요.</div>
       <button class="btn" onclick="go('profile')">시작할게요</button>
-      <button class="adm" onclick="askPw()">· 강사용 모드</button>`;return}
+      <button class="adm" onclick="askPw()">강사용 모드</button>`;return}
 
   if(st.step==="profile"){prog(.02);
     /* 로그인한 학회원: 가입 정보와 지난 진단으로 이미 아는 칸은 잠그고, 모두 알면 이 화면을 건너뜀 */
@@ -723,7 +753,7 @@ function render(){
       </div>
       <div class="field"><label>전공</label><input id="f_major" placeholder="경영학과"${val("major")}${lk("major")}></div>
       <div class="two">
-        <div class="field"><label>복수·부전공</label><input id="f_major2"${val("major2")}${lk("major2")} placeholder="없음"></div>
+        <div class="field"><label>복수, 부전공</label><input id="f_major2"${val("major2")}${lk("major2")} placeholder="없음"></div>
         <div class="field"><label>성별</label>${sel("gender",GENDERS)}</div>
       </div>
       <div class="err" id="perr">이름과 학번은 꼭 입력해주세요.</div>
@@ -744,7 +774,7 @@ function render(){
       </div>
       <div class="field"><label>전공</label><input id="f_major" placeholder="경영학과"></div>
       <div class="two">
-        <div class="field"><label>복수·부전공 <span style="color:var(--ink-30)">(없으면 비워두세요)</span></label><input id="f_major2" placeholder=""></div>
+        <div class="field"><label>복수, 부전공 <span style="color:var(--ink-30)">(없으면 비워두세요)</span></label><input id="f_major2" placeholder=""></div>
         <div class="field"><label>성별</label><select id="f_gender">${GENDERS.map(g=>`<option>${g}</option>`).join("")}</select></div>
       </div>
       <div class="err" id="perr">이름과 학번은 꼭 입력해주세요.</div>
@@ -876,8 +906,8 @@ async function persist(){
 function netBadge(){
   const b=document.getElementById("offbadge");if(!b)return;
   const pend=lsGet("kusc:outbox","[]").length;
-  if(!navigator.onLine){b.textContent="오프라인이에요 · 응답은 저장해뒀다가 자동으로 전송합니다";b.style.display="block"}
-  else if(pend){b.textContent="전송 대기 "+pend+"건 · 잠시 후 자동 전송돼요";b.style.display="block";
+  if(!navigator.onLine){b.textContent="오프라인이에요, 응답은 저장해뒀다가 자동으로 전송합니다";b.style.display="block"}
+  else if(pend){b.textContent="전송 대기 "+pend+"건, 잠시 후 자동 전송돼요";b.style.display="block";
     flushOutbox().then(()=>setTimeout(netBadge,1500))}
   else b.style.display="none";
 }
@@ -952,7 +982,7 @@ function result(){
       <p>방향을 정하지 못한 건 문제가 아니에요. 오히려 지금 억지로 정하는 게 더 위험합니다.</p>
       <p><b>어디로 가든 필요한 것</b>부터 채워두시면 돼요.</p>
       <p>방향은 2강과 3강을 거치면서 정해질 거예요.</p></div>`;
-    verdict=`<div class="kv"><span>모양이 닮은 순서</span><span class="r"><b>${m.slice(0,3).map(x=>JOBS[x.k].n).join(" · ")}</b></span></div>
+    verdict=`<div class="kv"><span>모양이 닮은 순서</span><span class="r"><b>${m.slice(0,3).map(x=>JOBS[x.k].n).join(", ")}</b></span></div>
       <div class="kv"><span>가장 높은 축</span><span class="r"><b>${AXES[a.indexOf(Math.max(...a))]}</b></span></div>
       <div class="kv"><span>가장 낮은 축</span><span class="r"><b>${AXES[a.indexOf(Math.min(...a))]}</b></span></div>`;
   }
@@ -1162,7 +1192,7 @@ function insights(rows){
     <p style="color:var(--ink-30);font-size:13.5px">2강 조 편성과 3강 현직자 배치를 여기에 맞추면 됩니다.</p></div>
 
   ${clash.length?`<div class="card"><div class="ct">⑥ 눈여겨볼 조합</div>
-    <p>워라밸에 <b>자신 없다</b>고 답했는데 강도가 높은 직무(IB·컨설팅)를 지망한 학생이 <b>${clash.length}명</b> 있어요.</p>
+    <p>워라밸에 <b>자신 없다</b>고 답했는데 강도가 높은 직무(IB, 컨설팅)를 지망한 학생이 <b>${clash.length}명</b> 있어요.</p>
     <p style="color:var(--ink-30);font-size:13.5px">3강에서 현직자에게 이 부분을 꼭 물어보게 하세요. 가장 솔직한 답이 필요한 지점입니다.</p></div>`:""}
 
   ${again.length?`<div class="card"><div class="ct">⑦ 다시 응시한 학생</div>
@@ -1200,11 +1230,11 @@ function adminView(){
 
   let qs="";
   Q.forEach((q,i)=>{const c=[0,0,0,0];rows.forEach(r=>{if(r.ans&&r.ans[i]!=null)c[r.ans[i]]++});
-    qs+=`<div class="blabel" style="font-size:19px;margin:26px 0 5px">${String(i+1).padStart(2,"0")} · ${AXES[q.ax]}</div>
+    qs+=`<div class="blabel" style="font-size:19px;margin:26px 0 5px">${String(i+1).padStart(2,"0")}, ${AXES[q.ax]}</div>
       <div style="font-size:15px;margin-bottom:11px">${q.t}</div>`;
     q.o.forEach((o,j)=>{const p=Math.round(c[j]/n*100);
       qs+=`<div class="brow"><div class="l"><span class="mono">${o[1]}점</span><span>${o[0]}</span></div>
-        <div class="bar"><i style="width:${p}%"></i><span>${p}% · ${c[j]}명</span></div></div>`})});
+        <div class="bar"><i style="width:${p}%"></i><span>${p}%, ${c[j]}명</span></div></div>`})});
 
   const tbl=`<div class="tblwrap"><table class="tbl">
     <tr><th>시각</th><th>이름</th><th>학번</th><th>학년</th><th>전공</th><th>지망</th><th>닮은 직무</th><th>총점</th></tr>
@@ -1238,11 +1268,11 @@ function adminView(){
     <div class="blabel">🎯 지망 직무 분포</div>
     ${Object.keys(wc).sort((a,b)=>wc[b]-wc[a]).map(k=>{const p=Math.round(wc[k]/n*100);
       return `<div class="brow"><div class="l"><span>${k==="NONE"?"아직 모르겠다":(JOBS[k]?JOBS[k].n:k)}</span></div>
-        <div class="bar"><i style="width:${p}%"></i><span>${p}% · ${wc[k]}명</span></div></div>`}).join("")}
+        <div class="bar"><i style="width:${p}%"></i><span>${p}%, ${wc[k]}명</span></div></div>`}).join("")}
     <div class="blabel">😅 워라밸 응답</div>
     ${["몇 년은 할 수 있다","한두 해는 버틴다","자신 없다"].map((x,i)=>{const p=Math.round(wlc[i]/n*100);
       return `<div class="brow"><div class="l"><span>${x}</span></div>
-        <div class="bar"><i style="width:${p}%"></i><span>${p}% · ${wlc[i]}명</span></div></div>`}).join("")}
+        <div class="bar"><i style="width:${p}%"></i><span>${p}%, ${wlc[i]}명</span></div></div>`}).join("")}
     ${insights(rows)}
     <div class="blabel">📊 문항별 응답 분포</div>${qs}
     <button class="btn ghostpen" onclick="admin()">새로고침</button>

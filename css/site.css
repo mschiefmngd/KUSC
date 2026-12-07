@@ -352,7 +352,7 @@ main.land{max-width:none;padding:0;background:#fff;color:#191F28;--page:#F2F4F6;
 .fq .l{line-height:1.5}
 .fq input.etc{margin-top:10px}
 .grow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--line)}
-.grow .gl{font-size:14.5px;font-weight:700;color:var(--ink);flex:1;line-height:1.45}
+.grow .glb{font-size:14.5px;font-weight:700;color:var(--ink);flex:1;line-height:1.45}
 .grow .chips{flex:none;gap:6px}
 .grow .chip{padding:8px 0;min-width:42px;text-align:center}
 @media (max-width:700px){.grow{flex-direction:column;align-items:stretch;gap:8px}.grow .chips{flex-wrap:nowrap}.grow .chip{flex:1;min-width:0}}
@@ -905,3 +905,78 @@ main.pg .stat b{white-space:nowrap}
 }
 @media (max-width:520px){main.pg .stat.three b{font-size:clamp(17px,5.2vw,22px)}main.pg .stat.three div{padding-left:10px;padding-right:6px}}
 main.pg .badge:empty{display:none}
+/* 휴대폰 브라우저가 넘친 띠 때문에 화면을 축소하지 않도록 첫 화면과 내 공간은 가로를 잘라 둠 */
+main.land2,main.mhome{overflow-x:hidden}
+@supports (overflow-x:clip){main.land2,main.mhome{overflow-x:clip}}
+
+/* ═════════════ 부품 통일: 입력칸, 선택 칩, 목표, 표 고정 열 ═════════════ */
+/* 입력칸: 상자 대신 밑줄. 긴 글(textarea)만 얇은 상자 */
+input[type=text],input[type=tel],input[type=email],input[type=password],input[type=date],input[type=time],input[type=number],select{background:transparent;border:0;border-bottom:1.5px solid #C9D0CC;border-radius:0;padding:14px 2px 12px;font-size:17px;min-height:52px;box-shadow:none;transition:border-color .15s}
+input[type=text]:focus,input[type=tel]:focus,input[type=email]:focus,input[type=password]:focus,input[type=date]:focus,input[type=time]:focus,input[type=number]:focus,select:focus{outline:0;border-bottom-color:var(--ink);background:transparent;box-shadow:0 1.5px 0 var(--ink)}
+input::placeholder,textarea::placeholder{color:#A3ACA7}
+textarea{background:#fff;border:1.5px solid #C9D0CC;border-radius:14px;padding:14px 16px;font-size:16.5px}
+textarea:focus{outline:0;border-color:var(--ink);background:#fff}
+.field{margin-top:26px}
+.field label.l{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:2px}
+/* 선택 칩: 얇은 테두리 알약 */
+.chip{border:1.5px solid #C9D0CC;background:#fff;font-size:15px;font-weight:600;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center}
+.chip:hover{border-color:var(--ink)}
+.chip.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.btn{min-height:48px}
+.btn.sm{min-height:40px;font-size:14.5px}
+
+/* 목표: 진행 막대, 상태 원, 상태 글자. 해냈어요는 초록, 하는 중은 호박색, 아직은 회색 */
+.gsum p{font-size:clamp(18px,2vw,22px);font-weight:700;letter-spacing:-.03em;margin:0 0 16px}
+.gprog{gap:6px}
+.gprog button{height:auto;background:none;border-radius:0;padding:14px 0 0;color:var(--sub);font-size:14px;font-weight:700;text-align:left;box-shadow:none;overflow:visible}
+.gprog button::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;border-radius:4px;background:#E3E7E4}
+.gprog button.done,.gprog button.doing{background:none;box-shadow:none;color:var(--ink)}
+.gprog button.done::before{background:var(--ku)}
+.gprog button.doing::before{background:linear-gradient(90deg,#E39A2D 0 55%,#F6DDB3 55%)}
+.gprog button:hover{transform:none}.gprog button:hover::before{filter:brightness(.92)}
+.glegend{gap:18px;margin-top:14px;font-size:14px;color:var(--sub)}
+.glegend i{width:9px;height:9px;border-radius:50%;border:0;background:#C9D0CC;margin-right:6px;vertical-align:1px}
+.glegend i.done{background:var(--ku)}.glegend i.doing{background:#E39A2D}
+.gnudge{display:flex;gap:12px;align-items:baseline;background:none;border-radius:0;padding:16px 0 0;margin:18px 0 0;border-top:1px solid var(--line);font-size:15.5px;line-height:1.55;color:var(--ink)}
+.gnudge::before{content:"";width:9px;height:9px;border-radius:50%;background:#E39A2D;box-shadow:0 0 0 5px rgba(227,154,45,.18);flex:none;transform:translateY(-1px)}
+.gitem:first-of-type{margin-top:22px}
+.gitem{border-top:1px solid var(--line)}.gitem:last-of-type{border-bottom:1px solid var(--line)}
+.ghead{grid-template-columns:40px minmax(0,1fr) auto;gap:14px;padding:20px 0}
+.ghead .gn,.M-goals .ghead .gn{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--sub);box-shadow:inset 0 0 0 1.5px #C9D0CC;font-weight:800;font-size:15px}
+.ghead .gn.doing,.M-goals .ghead .gn.doing{background:#fff;color:#B06F10;box-shadow:inset 0 0 0 2px #E39A2D}
+.ghead .gn.done,.M-goals .ghead .gn.done{background:var(--ku);color:#fff;box-shadow:none}
+.ghead .gt b{font-size:clamp(18px,2vw,23px);font-weight:700;letter-spacing:-.035em}
+.ghead .gt small{font-size:14px;color:var(--sub);margin-top:4px}
+.gpill,.M-goals .gpill{font-size:13.5px;font-weight:700;padding:6px 12px;background:#ECEEEC;color:#3F4843}
+.gpill.doing{background:#FFEFD3;color:#8A5200}.gpill.done{background:#DDF1E6;color:#08553A}
+.gbody{padding:0 0 26px 54px}
+.gbody .hint{font-size:14.5px;color:var(--sub)}
+.seg3{background:none;border-radius:0;padding:0;gap:8px}
+.seg3 button{border-radius:999px;padding:11px 0;font-size:15px;font-weight:700;color:var(--sub);box-shadow:inset 0 0 0 1.5px #C9D0CC;background:#fff}
+.seg3 button.on{background:var(--ink);color:#fff;box-shadow:none}
+.seg3 button.on.doing{background:#E39A2D;color:#fff}.seg3 button.on.done{background:var(--ku);color:#fff}
+.gadd{margin-top:14px;flex-direction:column;align-items:flex-end;gap:10px}
+.gadd textarea{width:100%;min-height:84px}
+.gadd .btn{background:var(--ink);color:#fff}
+.tl{border-left:1.5px solid var(--line);margin-top:20px}
+.tl li.ev.doing::before{background:#FFEFD3;border-color:#E39A2D}
+.tl li.ev.doing span:last-child{color:#8A5200}
+.tl .d{font-size:13.5px;color:var(--sub);font-weight:600}
+.tl li.nt p{font-size:16px}
+@media (max-width:560px){.gbody,.M-goals .gbody{padding-left:0}.gadd{align-items:stretch}.gadd .btn{align-self:flex-end}}
+
+/* 표: 옆으로 밀어도 이름 칸은 남게 */
+main.pg .tbl.pin1 tr>:first-child,main.pg .tbl.pin2 tr>:nth-child(-n+2){position:sticky;background:#fff;z-index:1}
+main.pg .tbl.pin1 tr>:first-child{left:0;box-shadow:inset -1px 0 0 var(--line);padding-right:14px}
+main.pg .tbl.pin2 tr>:first-child{left:0;width:44px;min-width:44px;max-width:44px}
+main.pg .tbl.pin2 tr>:nth-child(2){left:44px;box-shadow:inset -1px 0 0 var(--line);padding-right:14px}
+main.pg .tbl.pin1 tr>:nth-child(2){padding-left:14px}main.pg .tbl.pin2 tr>:nth-child(3){padding-left:14px}
+.viewas select{min-height:0;padding:6px 10px;font-size:13.5px;border-bottom:0}
+main.pg .tbl{display:table;width:100%;overflow:visible}
+main.pg .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* 준비 중(TBU) 항목: 점선 상자 대신 선으로 나눈 목록 */
+.tbu,main.pg .tbu{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0 4px;margin-top:0;gap:5px}
+.tbus{gap:0;margin-top:18px}
+.tbu .badge{background:#ECEEEC;color:#3F4843;font-size:12px;padding:4px 9px}
+.tbu b{font-size:17px;font-weight:700;letter-spacing:-.03em}
+.tbu small{font-size:14.5px;color:var(--sub);font-weight:500}

@@ -1231,7 +1231,7 @@ function fbQuestion(q,a,no){
   if(q.type==="grid"){
     const sc=[...SCALE,...(q.na?[q.na]:[])];
     return `<div class="field fq">${head}<p class="hint" style="margin:2px 0 10px">1 = ${esc(q.lo)}, 5 = ${esc(q.hi)}</p>
-      ${rowsOf(q,a).map(r=>`<div class="grow"><div class="gl">${esc(r)}</div>${chips(q.id+"|"+r,sc,false,a)}</div>`).join("")}</div>`;
+      ${rowsOf(q,a).map(r=>`<div class="grow"><div class="glb">${esc(r)}</div>${chips(q.id+"|"+r,sc,false,a)}</div>`).join("")}</div>`;
   }
   if(q.type==="nps"){
     return `<div class="field fq">${head}<p class="hint" style="margin:2px 0 10px">0 = 전혀 추천하지 않음, 10 = 적극 추천</p>
@@ -1441,7 +1441,7 @@ async function xRoster(box){
     <p class="hint">올릴 수 있는 파일: '명단 올리기용 JSON', 또는 첫 줄에 '이름', '학번'이 있는 CSV (연락처, 학년, 주전공, 복수·부전공 열이 있으면 같이 올라가요)</p>
     <div class="row"><input type="file" id="rf" accept=".json,.csv,text/csv,application/json"><button class="btn sec sm" id="rcsv">명단 CSV 내려받기</button></div>
     <p class="err" id="err2"></p><p class="ok" id="rok" style="display:none"></p>
-    <div class="scroll"><table class="tbl"><tr><th>이름</th><th>학번</th><th>학년</th><th>주전공</th><th>연락처</th><th>가입</th><th></th></tr>
+    <div class="scroll"><table class="tbl pin1"><tr><th>이름</th><th>학번</th><th>학년</th><th>주전공</th><th>연락처</th><th>가입</th><th></th></tr>
       ${roster.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.sid)}</td><td>${esc(r.grade||"")}</td><td>${esc(r.major||"")}</td><td>${esc(r.phone||"")}</td><td>${r.uid?"완료":"-"}</td>
         <td>${r.uid?"":`<button class="link" data-rdel="${esc(r.id)}">빼기</button>`}</td></tr>`).join("")}</table></div>
   </section>`;
@@ -1486,7 +1486,7 @@ async function xMembers(box){
     <p class="desc">${TERM_LABEL} 회비 ${DUES}: ${users.length}명 중 ${paid}명 확인. 입금을 확인하면 체크하세요. 본인 화면에도 바로 표시돼요.</p>
     <div class="row"><button class="btn pri sm" id="mcsv">회원 연락망 CSV</button><button class="btn sec sm" id="unpaid">미납자 이름 복사</button>${S.role==="admin"?`<button class="btn sec sm" id="tosheet">가입자 전체를 기록 사본에 쓰기</button>`:""}</div>
     <p class="ok" id="cp" style="display:none"></p>
-    <div class="scroll"><table class="tbl"><tr><th>회비</th><th>이름</th><th>학년</th><th>주전공</th><th>연락처</th><th>희망 직무</th>${S.role==="admin"?"<th>임원진</th>":""}</tr>
+    <div class="scroll"><table class="tbl pin2"><tr><th>회비</th><th>이름</th><th>학년</th><th>주전공</th><th>연락처</th><th>희망 직무</th>${S.role==="admin"?"<th>임원진</th>":""}</tr>
       ${users.map(u=>`<tr><td><input type="checkbox" class="due" data-uid="${u.uid}" ${u.dues&&u.dues[TERM]?"checked":""} aria-label="${esc(u.name)} 회비"></td>
         <td>${esc(u.name)}${role(u.uid)?` <span class="badge ku">${role(u.uid)==="admin"?"관리자":"임원진"}</span>`:""}</td><td>${esc(u.grade)}</td><td>${esc(u.major)}</td><td>${esc(u.phone||"")}</td>
         <td>${(u.jobs&&u.jobs.length)?esc(u.jobs.map(JL).join(", ")):(u.diag&&u.diag.want&&u.diag.want!=="NONE")?esc(JOBNAME[u.diag.want]||u.diag.want):"-"}</td>

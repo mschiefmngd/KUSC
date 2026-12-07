@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>KUSC 전략직무 진출 커리큘럼 · 신청</title>
-<meta name="theme-color" content="#1F4BD1">
+<title>KUSC 전략직무 진출 커리큘럼, 신청</title>
+<meta name="theme-color" content="#F2F3F0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
@@ -104,6 +104,8 @@ textarea{resize:vertical;min-height:52px}
   .ticket .code{font-size:60px}
 }
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/kit-2026.css">
 </head>
 <body>
 <main class="wrap" id="app"></main>
@@ -114,7 +116,7 @@ const ENDPOINT = "https://script.google.com/macros/s/AKfycbzr2-vwdBV4v7U6qliXPlF
 const DEADLINE = new Date("2026-10-27T19:00:00+09:00");
 const EVENT = {date:"10월 28일(수) 오후 7시", place:"경영대학 101호", deadline:"10월 27일(화) 오후 7시"};
 const JOBS = ["IB","PE","VC","컨설팅","전략기획","PM"];
-const GRADES = ["1학년","2학년","3학년","4학년","초과학기·졸업유예","졸업생","대학원"];
+const GRADES = ["1학년","2학년","3학년","4학년","초과학기, 졸업유예","졸업생","대학원"];
 const STAGES = ["이제 알아보는 중","준비를 시작함","지원 중이거나 곧 지원"];
 const CHANNELS = ["인스타그램","포스터","단톡방","지인 추천","교수님 안내","기타"];
 const LS = "kusc:apply:v1";
@@ -131,7 +133,7 @@ function hero(){return `<section class="hero">
   <div class="script">Strategy<br>Career<br>Curriculum</div>
   <h1>KUSC 전략직무 진출 커리큘럼</h1>
   <div class="sub">여섯 직무의 현직자가 직접 들려주는 진출 노하우와 출근 후기</div>
-  <div class="jobs">IB · PE · VC · 컨설팅 · 전략기획 · PM</div>
+  <div class="jobs">IB, PE, VC, 경영컨설팅, 전략기획, PM</div>
   <div class="meta"><b>일시</b><span>${EVENT.date}</span><b>장소</b><span>${EVENT.place}</span><b>신청 마감</b><span>${EVENT.deadline}</span></div>
 </section>`}
 
@@ -141,7 +143,7 @@ function stepsUI(){
   const idx = st.step===4 && total===3 ? 3 : st.step;   /* 비학회원은 3단계를 건너뜀 */
   let bars="";for(let i=1;i<=total;i++) bars+=`<i class="${i<=idx?"on":""}"></i>`;
   const name = st.step===4?"동의":STEPNAMES[st.step-1];
-  return `<div class="steps">${bars}</div><div class="stepname">${idx} / ${total} · ${name}</div>`;
+  return `<div class="steps">${bars}</div><div class="stepname">${idx} / ${total}, ${name}</div>`;
 }
 function chips(key,list,multi){
   const v=st.d[key];
@@ -165,7 +167,7 @@ function intro(){
   const saved = lsGet();
   const card = saved && !st.force ? `<section class="card">
     <h2>이미 신청하셨어요</h2>
-    <p class="desc">${esc(saved.name)} 님 · 접수번호 <b style="color:var(--ku)">${esc(saved.no)}</b></p>
+    <p class="desc">${esc(saved.name)} 님, 접수번호 <b style="color:var(--ku)">${esc(saved.no)}</b></p>
     <div class="nav"><button class="btn pri" id="mine">입장 확인 보기</button></div>
     <div style="text-align:center"><button class="small-link" id="go">다른 사람 이름으로 새로 신청하기</button></div>
   </section>` : `<section class="card">
@@ -173,7 +175,7 @@ function intro(){
     <p class="desc">신청자만 입장할 수 있습니다. 1분이면 끝나요.</p>
     <div class="nav"><button class="btn pri" id="go">신청 시작</button></div>
   </section>`;
-  app.innerHTML = hero()+card+`<p class="foot">문의 · 회장 김성모 010-3091-4509</p>`;
+  app.innerHTML = hero()+card+`<p class="foot">문의: 회장 김성모 010-3091-4509</p>`;
   $("#go").onclick=()=>{st.force=true;st.d=fresh0();st.step=1;render();scrollTo(0,0)};
   if($("#mine")) $("#mine").onclick=()=>{done(saved);scrollTo(0,0)};
 }
@@ -186,10 +188,10 @@ function s1(){
       <input type="text" id="name" autocomplete="name" value="${esc(d.name)}"></div>
     <div class="field"><label class="l" for="phone">연락처<span class="req">*</span></label>
       <input type="tel" id="phone" inputmode="numeric" placeholder="010-0000-0000" autocomplete="tel" value="${esc(d.phone)}">
-      <p class="hint em">* 일정·장소 등 변동사항이 있을 때 안내드리기 위한 용도로만 사용합니다</p></div>
+      <p class="hint em">* 일정, 장소 등 변동사항이 있을 때 안내드리기 위한 용도로만 사용합니다</p></div>
     <div class="field"><label class="l" for="major">주전공<span class="req">*</span></label>
       <input type="text" id="major" placeholder="예: 경영학과" value="${esc(d.major)}"></div>
-    <div class="field"><label class="l" for="major2">복수·부전공<span class="opt">있다면</span></label>
+    <div class="field"><label class="l" for="major2">복수, 부전공<span class="opt">있다면</span></label>
       <input type="text" id="major2" placeholder="예: 기술경영학과 (복수전공)" value="${esc(d.major2)}"></div>
     <div class="field"><label class="l">학년<span class="req">*</span></label>${chips("grade",GRADES)}</div>
     <div class="field"><label class="l">KUSC 전략학회 소속인가요?<span class="req">*</span></label>${chips("kusc",["예","아니오"])}</div>
@@ -250,11 +252,11 @@ function s4(){
   mode("form");
   app.innerHTML = stepsUI()+`<section class="card">
     <h2>마지막으로 동의해 주세요</h2>
-    <div class="consent" style="margin-top:16px"><b>개인정보 수집·이용 동의</b><br>
-      · 수집 항목: 이름, 연락처, 전공(복수·부전공 포함), 학년, 학회 소속 여부, 회식 참석 여부, 관심 직무 등 응답 내용<br>
-      · 이용 목적: 행사 신청·입장 확인, 변동사항 안내, 학회 행사 운영 및 향후 행사 안내<br>
-      · 보유 기간: 수집일로부터 2년<br>
-      · 동의를 거부할 수 있으며, 거부 시 신청이 제한됩니다</div>
+    <div class="consent" style="margin-top:16px"><b>개인정보 수집, 이용 동의</b><br>
+     , 수집 항목: 이름, 연락처, 전공(복수, 부전공 포함), 학년, 학회 소속 여부, 회식 참석 여부, 관심 직무 등 응답 내용<br>
+     , 이용 목적: 행사 신청, 입장 확인, 변동사항 안내, 학회 행사 운영 및 향후 행사 안내<br>
+     , 보유 기간: 수집일로부터 2년<br>
+     , 동의를 거부할 수 있으며, 거부 시 신청이 제한됩니다</div>
     <label class="check"><input type="checkbox" id="cs" ${st.d.consent?"checked":""}> 위 내용에 동의합니다 (필수)</label>
     <p class="err" id="err"></p>
     <div class="nav"><button class="btn sec" id="back">이전</button><button class="btn pri" id="sub">신청하기</button></div>
@@ -264,7 +266,7 @@ function s4(){
   $("#sub").onclick=submit;
 }
 async function submit(){
-  if(!st.d.consent) return showErr("개인정보 수집·이용에 동의해 주세요");
+  if(!st.d.consent) return showErr("개인정보 수집, 이용에 동의해 주세요");
   const btn=$("#sub");btn.disabled=true;btn.textContent="신청 중…";
   const d=st.d, now=new Date();
   const A="ACDEFHJKLMNPRTUVWXY3479"; let no=""; for(let i=0;i<4;i++) no+=A[Math.floor(Math.random()*A.length)];
@@ -287,11 +289,11 @@ function done(s,fresh){
     <div class="ok">✓</div>
     <h2>${fresh?"신청이 완료되었습니다":"이미 신청하셨어요"}</h2>
     <p class="desc">당일 입구에서 이 화면을 보여주세요.<br>캡처해 두시면 편합니다.</p>
-    <div class="ticket"><div class="t1">KUSC 전략직무 진출 커리큘럼 · 입장 확인</div>
+    <div class="ticket"><div class="t1">KUSC 전략직무 진출 커리큘럼, 입장 확인</div>
       <div class="lb">접수번호</div><div class="code">${esc(s.no)}</div><div class="nm">${esc(s.name)} 님</div>
       <div class="mt"><b>일시</b><span>${EVENT.date}</span><b>장소</b><span>${EVENT.place}</span><b>회식</b><span>${esc(s.dinner||"")}</span></div></div>
     <button class="small-link" id="home">처음 화면으로</button>
-  </section><p class="foot">변동사항이 생기면 남겨주신 연락처로 안내드립니다<br>문의 · 회장 김성모 010-3091-4509</p>`;
+  </section><p class="foot">변동사항이 생기면 남겨주신 연락처로 안내드립니다<br>문의: 회장 김성모 010-3091-4509</p>`;
   $("#home").onclick=()=>{st.step=0;st.force=false;st.d=fresh0();render();scrollTo(0,0)};
 }
 function closed(){
@@ -299,7 +301,7 @@ function closed(){
   app.innerHTML = hero()+`<section class="card"><h2>신청이 마감되었습니다</h2>
     <p class="desc">신청 마감은 ${EVENT.deadline}이었습니다. 이미 신청하셨다면 입장 확인 화면을 보여주세요.</p>
     ${lsGet()?`<div class="nav"><button class="btn pri" id="mine">내 입장 확인 보기</button></div>`:""}</section>
-    <p class="foot">문의 · 회장 김성모 010-3091-4509</p>`;
+    <p class="foot">문의: 회장 김성모 010-3091-4509</p>`;
   if($("#mine")) $("#mine").onclick=()=>done(lsGet());
 }
 
@@ -344,7 +346,7 @@ function adminRender(rows){
     <div class="stat"><div><small>회식 미정</small><b>${din["미정"]||0}</b></div><div><small>사전 질문</small><b>${qs.length}</b></div><div><small>막막한 것</small><b>${worries.length}</b></div></div>
     <div class="nav"><button class="btn pri" id="csv">CSV 내려받기</button></div></section>
     <section class="card"><h2>관심 직무</h2>${bars(cnt(rows.flatMap(r=>r.jobs||[])),[...JOBS,"아직 모르겠다"])}</section>
-    <section class="card"><h2>학년 · 준비 단계 · 경로</h2>${bars(cnt(rows.map(r=>r.grade)),GRADES)}<div style="height:12px"></div>${bars(cnt(rows.map(r=>r.stage)),STAGES)}<div style="height:12px"></div>${bars(cnt(rows.map(r=>r.channel)),CHANNELS)}</section>
+    <section class="card"><h2>학년, 준비 단계, 경로</h2>${bars(cnt(rows.map(r=>r.grade)),GRADES)}<div style="height:12px"></div>${bars(cnt(rows.map(r=>r.stage)),STAGES)}<div style="height:12px"></div>${bars(cnt(rows.map(r=>r.channel)),CHANNELS)}</section>
     <section class="card"><h2>사전 질문 (직무별)</h2><ul class="qlist">${qs.sort((a,b)=>(a.job||"").localeCompare(b.job||"")).map(q=>`<li><em>${esc(q.job||"전체")}</em>${esc(q.q)}</li>`).join("")||"<li>아직 없습니다</li>"}</ul></section>
     <section class="card"><h2>지금 가장 막막한 것</h2><ul class="qlist">${worries.map(w=>`<li>${esc(w)}</li>`).join("")||"<li>아직 없습니다</li>"}</ul></section>`;
   $("#csv").onclick=csv;

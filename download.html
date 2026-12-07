@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>KUSC 전략 직무 진출 커리큘럼 · 서류 양식</title>
-<meta name="theme-color" content="#FFFFFF">
+<title>KUSC 전략 직무 진출 커리큘럼, 서류 양식</title>
+<meta name="theme-color" content="#F2F3F0">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -97,24 +97,26 @@ input:focus{border-color:var(--ku);background:var(--card)}
   .wrap.form .nav{position:sticky;bottom:0;margin:auto -20px 0;padding:14px 20px calc(14px + env(safe-area-inset-bottom,0px));background:var(--card);box-shadow:0 -1px 0 var(--line)}
 }
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/kit-2026.css">
 </head>
 <body>
 <main class="wrap" id="app"></main>
 
 <script>
 /* ───────── 설정 ───────── */
-const ENDPOINT = "https://script.google.com/macros/s/AKfycbzr2-vwdBV4v7U6qliXPlFWWu0Mo9S7tC7_70xqGdqeCd0wPDmUB52FyB7xB510o-oT/exec";   /* 진단·신청과 같은 Apps Script 웹앱 */
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbzr2-vwdBV4v7U6qliXPlFWWu0Mo9S7tC7_70xqGdqeCd0wPDmUB52FyB7xB510o-oT/exec";   /* 진단, 신청과 같은 Apps Script 웹앱 */
 const LS = "kusc:download:v1";
 const JOBS = ["IB","PE","VC","컨설팅","전략기획","PM"];
-const GRADES = ["1학년","2학년","3학년","4학년","초과학기·졸업유예","졸업생","대학원"];
+const GRADES = ["1학년","2학년","3학년","4학년","초과학기, 졸업유예","졸업생","대학원"];
 const CHANNELS = ["인스타그램","포스터","단톡방","지인 추천","교수님 안내","기타"];
 const FILES = [
   {grp:"국문 이력서", when:"국내 기업, 국내 컨설팅 펌 RA에 낼 때", items:[
-    {n:"국문 이력서 양식", s:"Word · 빈 양식", ext:"DOC", href:"files/KUSC_KR_resume_form.docx", save:"국문_이력서_양식.docx"},
-    {n:"국문 이력서 작성 요령", s:"PDF · 3쪽", ext:"PDF", href:"files/KUSC_KR_resume_guide.pdf", save:"국문_이력서_작성요령.pdf"}]},
+    {n:"국문 이력서 양식", s:"Word, 빈 양식", ext:"DOC", href:"files/KUSC_KR_resume_form.docx", save:"국문_이력서_양식.docx"},
+    {n:"국문 이력서 작성 요령", s:"PDF, 3쪽", ext:"PDF", href:"files/KUSC_KR_resume_guide.pdf", save:"국문_이력서_작성요령.pdf"}]},
   {grp:"영문 레쥬메", when:"외국계, 전략 컨설팅 펌, 글로벌 IB에 낼 때", items:[
-    {n:"영문 레쥬메 양식", s:"Word · 빈 양식", ext:"DOC", href:"files/KUSC_EN_resume_form.docx", save:"영문_레쥬메_양식.docx"},
-    {n:"영문 레쥬메 작성 요령", s:"PDF · 4쪽", ext:"PDF", href:"files/KUSC_EN_resume_guide.pdf", save:"영문_레쥬메_작성요령.pdf"}]}
+    {n:"영문 레쥬메 양식", s:"Word, 빈 양식", ext:"DOC", href:"files/KUSC_EN_resume_form.docx", save:"영문_레쥬메_양식.docx"},
+    {n:"영문 레쥬메 작성 요령", s:"PDF, 4쪽", ext:"PDF", href:"files/KUSC_EN_resume_guide.pdf", save:"영문_레쥬메_작성요령.pdf"}]}
 ];
 const ALL = {href:"files/KUSC_resume_templates.zip", save:"KUSC_서류양식_4종.zip"};
 
@@ -159,7 +161,7 @@ function home(){
     <p class="desc">학회원은 바로 받을 수 있고, 학회원이 아니라면 간단한 정보를 남기고 받을 수 있어요.</p>
     <button class="pick" id="m"><b>KUSC 학회원이에요</b><small>이름과 학번으로 확인합니다</small></button>
     <button class="pick" id="g"><b>학회원이 아니에요</b><small>1분이면 끝나요</small></button>
-  </section>`+fileList(false)+`<p class="foot">KUSC 전략 직무 진출 커리큘럼 · Jason Baek</p>`;
+  </section>`+fileList(false)+`<p class="foot">KUSC 전략 직무 진출 커리큘럼, Jason Baek</p>`;
   $("#m").onclick=()=>{st.v="member";render();scrollTo(0,0)};
   $("#g").onclick=()=>{st.v="guest";st.step=1;render();scrollTo(0,0)};
 }
@@ -196,7 +198,7 @@ function member(){
 function guest(){
   mode("form");
   const d=st.d, s=st.step;
-  const bars=`<div class="steps"><i class="on"></i><i class="${s>=2?"on":""}"></i></div><div class="stepname">${s} / 2 · ${s===1?"기본 정보":"관심과 동의"}</div>`;
+  const bars=`<div class="steps"><i class="on"></i><i class="${s>=2?"on":""}"></i></div><div class="stepname">${s} / 2, ${s===1?"기본 정보":"관심과 동의"}</div>`;
   if(s===1){
     app.innerHTML = bars+`<section class="card">
       <h2>기본 정보를 알려주세요</h2>
@@ -224,11 +226,11 @@ function guest(){
       <h2>어떤 직무가 궁금하세요?</h2>
       <div class="field"><label class="l">관심 있는 직무<span class="req">*</span><span class="opt">여러 개 선택 가능</span></label>${chips("jobs",[...JOBS,"아직 모르겠다"],true)}</div>
       <div class="field"><label class="l">이 페이지를 어떻게 알게 되셨나요?<span class="req">*</span></label>${chips("channel",CHANNELS)}</div>
-      <div class="consent"><b>개인정보 수집·이용 동의</b><br>
-        · 수집 항목: 이름, 연락처, 학교, 학과, 학년, 관심 직무, 알게 된 경로<br>
-        · 이용 목적: 서류 양식 제공 기록, 학회 모집과 행사 안내<br>
-        · 보유 기간: 수집일로부터 2년<br>
-        · 동의를 거부할 수 있으며, 거부 시 양식 제공이 제한됩니다</div>
+      <div class="consent"><b>개인정보 수집, 이용 동의</b><br>
+       , 수집 항목: 이름, 연락처, 학교, 학과, 학년, 관심 직무, 알게 된 경로<br>
+       , 이용 목적: 서류 양식 제공 기록, 학회 모집과 행사 안내<br>
+       , 보유 기간: 수집일로부터 2년<br>
+       , 동의를 거부할 수 있으며, 거부 시 양식 제공이 제한됩니다</div>
       <label class="check"><input type="checkbox" id="cs" ${d.consent?"checked":""}> 위 내용에 동의합니다 (필수)</label>
       <p class="err" id="err"></p>
       <div class="nav"><button class="btn sec" id="back">이전</button><button class="btn pri" id="sub">양식 받기</button></div>
@@ -244,7 +246,7 @@ async function submit(){
   const d=st.d;
   const miss=!d.jobs.length?"관심 직무를":!d.channel?"알게 된 경로를":"";
   if(miss) return showErr(miss+" 선택해 주세요");
-  if(!d.consent) return showErr("개인정보 수집·이용에 동의해 주세요");
+  if(!d.consent) return showErr("개인정보 수집, 이용에 동의해 주세요");
   const b=$("#sub"); b.disabled=true; b.textContent="저장 중…";
   const rec={type:"download", name:d.name.trim(), phone:d.phone, school:d.school.trim(), major:d.major.trim(),
     grade:d.grade, jobs:d.jobs, channel:d.channel, consent:true};
@@ -259,7 +261,7 @@ function opened(s){
     <h2>${esc(s.name)} 님, 받아 가세요</h2>
     <p class="desc">작성 요령을 옆에 펴 두고, 양식의 번호 순서대로 채우면 됩니다.</p>
     <div class="nav"><a class="btn pri" style="text-align:center;text-decoration:none" href="${ALL.href}" download="${ALL.save}">네 개 한 번에 받기</a></div>
-  </section>`+fileList(true)+`<p class="foot">KUSC 전략 직무 진출 커리큘럼 · Jason Baek<br>
+  </section>`+fileList(true)+`<p class="foot">KUSC 전략 직무 진출 커리큘럼, Jason Baek<br>
     <button class="small-link" id="sw">다른 사람으로 받기</button></p>`;
   $("#sw").onclick=()=>{lsDel();st.v="home";st.d=fresh0();render();scrollTo(0,0)};
 }
@@ -310,7 +312,7 @@ function adminRender(rows){
     <div class="nav"><button class="btn pri" id="csv">CSV 내려받기</button></div></section>
     <section class="card"><h2>비학회원 학교</h2>${bars(cnt(g.map(r=>r.school||"-")))}</section>
     <section class="card"><h2>비학회원 관심 직무</h2>${bars(cnt(g.flatMap(r=>String(r.jobs||"").split("/").filter(Boolean))),[...JOBS,"아직 모르겠다"])}</section>
-    <section class="card"><h2>학년 · 알게 된 경로</h2>${bars(cnt(g.map(r=>r.grade)),GRADES)}<div style="height:12px"></div>${bars(cnt(g.map(r=>r.channel)),CHANNELS)}</section>`;
+    <section class="card"><h2>학년, 알게 된 경로</h2>${bars(cnt(g.map(r=>r.grade)),GRADES)}<div style="height:12px"></div>${bars(cnt(g.map(r=>r.channel)),CHANNELS)}</section>`;
   $("#csv").onclick=csv;
 }
 
