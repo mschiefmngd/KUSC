@@ -31,10 +31,10 @@ const AXES = ["구조화","수치화","가설 수립","정보 탐색","커뮤니
 const BOARDS = ["자유","질문","스터디·모임","정보 공유","합격 후기"];
 const NOTICE_TAGS = ["공지","행사","정산"];
 const FILES = [
-  {n:"국문 이력서 양식", s:"Word · 빈 양식", ext:"DOC", href:"files/KUSC_KR_resume_form.docx", save:"국문_이력서_양식.docx"},
-  {n:"국문 이력서 작성 요령", s:"PDF · 3쪽", ext:"PDF", href:"files/KUSC_KR_resume_guide.pdf"},
-  {n:"영문 레쥬메 양식", s:"Word · 빈 양식", ext:"DOC", href:"files/KUSC_EN_resume_form.docx", save:"영문_레쥬메_양식.docx"},
-  {n:"영문 레쥬메 작성 요령", s:"PDF · 4쪽", ext:"PDF", href:"files/KUSC_EN_resume_guide.pdf"}
+  {n:"국문 이력서 양식", s:"Word, 빈 양식", ext:"DOC", href:"files/KUSC_KR_resume_form.docx", save:"국문_이력서_양식.docx"},
+  {n:"국문 이력서 작성 요령", s:"PDF, 3쪽", ext:"PDF", href:"files/KUSC_KR_resume_guide.pdf"},
+  {n:"영문 레쥬메 양식", s:"Word, 빈 양식", ext:"DOC", href:"files/KUSC_EN_resume_form.docx", save:"영문_레쥬메_양식.docx"},
+  {n:"영문 레쥬메 작성 요령", s:"PDF, 4쪽", ext:"PDF", href:"files/KUSC_EN_resume_guide.pdf"}
 ];
 
 /* ───────── 상태 ───────── */
@@ -70,14 +70,19 @@ function breakSentences(root){
       parts.forEach((x,i)=>{ if(i) f.appendChild(document.createElement("br")); f.appendChild(document.createTextNode(x)); }); t.replaceWith(f); });
   });
 }
-new MutationObserver(()=>breakSentences(app)).observe(app,{childList:true,subtree:true});
+new MutationObserver(()=>{ breakSentences(app); segFocus(); }).observe(app,{childList:true,subtree:true});
+/* 휴대폰에서 탭 줄이 길면 지금 탭이 보이도록 옆으로 맞춤 */
+function segFocus(){ const g=app.querySelector(".seg"), a=g&&g.querySelector("a.on"); if(!a||g.dataset.f===a.getAttribute("href")) return;
+  g.dataset.f=a.getAttribute("href"); g.scrollLeft=Math.max(0, a.offsetLeft-g.offsetLeft-(g.clientWidth-a.offsetWidth)/2); }
 
 /* ───────── 공통 조각 ───────── */
 function header(title, lead){
   setNav();
-  return viewAsBar()+`${title?`<h1>${title}</h1>`:""}${lead?`<p class="lead">${lead}</p>`:""}`;
+  if(!title) return viewAsBar();
+  return `<section class="pg-hero${inExec()?" ex":""}"><i class="L-grain"></i><div class="pgw"><h1>${title}</h1>${lead?`<p class="lead">${lead}</p>`:""}</div></section>`+viewAsBar();
 }
-const foot = () => `<p class="foot">KUSC 전략 직무 진출 커리큘럼 · Jason Baek</p>`;
+const jn = (...a) => a.filter(Boolean).join(", ");   /* 빈 칸은 빼고 쉼표로 잇기 */
+const foot = () => `<p class="foot">KUSC 전략 직무 진출 커리큘럼, Jason Baek</p>`;
 const tbu = (t, d) => `<div class="tbu"><span class="badge">TBU</span><b>${t}</b><small>${d}</small></div>`;
 function showErr(m, id="err"){ const e=$("#"+id); if(e){ e.textContent=m; e.style.display="block"; } }
 function chips(key, list, multi, obj){
@@ -236,7 +241,7 @@ const JOBVIS = {
   PM:{c:"#0F3D40",a:[30,24,36,36,44,32],prep:"고객 문제 정의와 제품 기획서"}
 };
 const JOB_ORDER = ["IB","PE","VC","CONS","BIZ","PM"];
-const JL = v => v==="컨설팅" ? "경영컨설팅" : v;   /* 저장값은 그대로 두고 화면에만 경영컨설팅으로 */
+const JL = v => v==="컨설팅" ? "경영컨설팅" : String(v).replace(/·/g,", ");   /* 저장값은 그대로 두고 화면에만 경영컨설팅으로 */
 const jobColor = k => (JOBVIS[k]||{}).c || "#1B2420";
 /* 역량 모양을 겹겹의 곡선으로 그린 무늬 */
 function pat(v, W, H, cx, cy, sc, op, n){
@@ -520,7 +525,7 @@ function viewJoin(){
   const d = J.d, step = J.step;
   if(S.req && !J.force) return viewPending();
   const bars = `<div class="steps">${[1,2,3].map(i=>`<i class="${i<=step?"on":""}"></i>`).join("")}</div>
-    <div class="stepname">${step} / 3 · ${["학회원 확인","내 정보 확인","관심 직무와 동의"][step-1]}</div>`;
+    <div class="stepname">${step} / 3, ${["학회원 확인","내 정보 확인","관심 직무와 동의"][step-1]}</div>`;
   let body = "";
   if(step===1) body = `<h2>학회원 명단과 맞춰 볼게요</h2>
     <p class="desc">이름과 학번이 명단과 맞으면, 커리큘럼 때 남겨 주신 정보를 불러와요.</p>
@@ -532,15 +537,15 @@ function viewJoin(){
     <div class="field"><label class="l">학년<span class="req">*</span></label>${chips("grade",GRADES,false,d)}</div>
     <div class="two">${field("age","나이",d.age,{num:1,opt:"선택"})}<div class="field"><label class="l">성별<span class="opt">선택</span></label>${chips("gender",GENDERS,false,d)}</div></div>
     ${field("major","주전공",d.major,{req:1,ph:"예: 경영학과"})}
-    ${field("major2","복수·부전공",d.major2,{opt:"있다면",ph:"예: 기술경영학과 (복수전공)"})}`;
+    ${field("major2","복수와 부전공",d.major2,{opt:"있다면",ph:"예: 기술경영학과 (복수전공)"})}`;
   if(step===3) body = `<h2>거의 다 됐어요</h2>
     <div class="field"><label class="l">관심 있는 직무<span class="req">*</span><span class="opt">여러 개 선택 가능</span></label>${chips("jobs",[...JOBS,"아직 모르겠다"],true,d)}</div>
     <div class="field"><label class="l">지금 준비 단계<span class="req">*</span></label>${chips("stage",STAGES,false,d)}</div>
-    <div class="consent"><b>개인정보 수집·이용 동의</b><br>
-      · 수집 항목: 이름, 학번, 휴대폰 번호, 학년, 나이, 성별, 전공, 관심 직무, 준비 단계, 이메일, 진단 결과와 활동 기록<br>
-      · 이용 목적: 학회원 확인과 관리, 공지와 행사 안내, 회비 관리, 진단 결과와 강의 자료 제공<br>
-      · 보유 기간: 탈퇴할 때까지 (내 정보에서 탈퇴하면 바로 지워져요)<br>
-      · 동의를 거부할 수 있으며, 거부 시 가입이 제한됩니다</div>
+    <div class="consent"><b>개인정보 수집과 이용 동의</b><br>
+      - 수집 항목: 이름, 학번, 휴대폰 번호, 학년, 나이, 성별, 전공, 관심 직무, 준비 단계, 이메일, 진단 결과와 활동 기록<br>
+      - 이용 목적: 학회원 확인과 관리, 공지와 행사 안내, 회비 관리, 진단 결과와 강의 자료 제공<br>
+      - 보유 기간: 탈퇴할 때까지 (내 정보에서 탈퇴하면 바로 지워져요)<br>
+      - 동의를 거부할 수 있으며, 거부 시 가입이 제한됩니다</div>
     <label class="check"><input type="checkbox" id="cs" ${d.consent?"checked":""}> 위 내용에 동의합니다 (필수)</label>`;
   app.innerHTML = header("","")+`<section class="card" style="margin-top:22px">${bars}${body}
     <p class="err" id="err"></p>
@@ -574,7 +579,7 @@ function viewJoin(){
     }
     if(!(d.jobs||[]).length) return showErr("관심 직무를 골라 주세요");
     if(!d.stage) return showErr("준비 단계를 골라 주세요");
-    if(!d.consent) return showErr("개인정보 수집·이용에 동의해 주세요");
+    if(!d.consent) return showErr("개인정보 수집과 이용에 동의해 주세요");
     b.disabled=true; b.textContent="가입 중…";
     const data={name:d.name, sid:d.sid, phone:d.phone, grade:d.grade, age:d.age||"", gender:d.gender||"", major:d.major, major2:d.major2||"",
       jobs:d.jobs, stage:d.stage, email:S.user.email||"", consent:true, consentAt:new Date().toISOString(), progress:{}};
@@ -716,7 +721,7 @@ async function viewHome(){
   }catch(e){ const h=$("#hnot"); if(h) h.innerHTML=`<p class="err" style="display:block">${authMsg(e)}</p>`; }
 }
 
-/* ───────── 소식: 공지 · 일정 · 재정 공개 ───────── */
+/* ───────── 소식: 공지, 일정, 재정 공개 ───────── */
 async function viewNews(){
   const tab = route().arg || "notices";
   app.innerHTML = header("소식","")+`<div class="seg">${[["notices","공지"],["events","일정"],["ledger","재정 공개"]].map(([k,t])=>`<a href="#news/${k}" class="${tab===k?"on":""}">${t}</a>`).join("")}</div>
@@ -726,7 +731,7 @@ async function viewNews(){
     if(tab==="notices"){
       const ns=[...await load("notices",F.listNotices)].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
       box.innerHTML = ns.length ? ns.map(x=>`<section class="card tight"><span class="badge ${x.tag==="정산"?"ku":""}">${esc(x.tag||"공지")}</span>${x.pinned?' <span class="badge">📌 고정</span>':""}
-        <h3 style="margin-top:8px">${esc(x.title)}</h3><p class="body">${nl(x.body)}</p><p class="hint">${day(x.createdAt)} · ${esc(x.authorName||"임원진")}</p></section>`).join("")
+        <h3 style="margin-top:8px">${esc(x.title)}</h3><p class="body">${nl(x.body)}</p><p class="hint">${esc(jn(day(x.createdAt), x.authorName||"임원진"))}</p></section>`).join("")
         : `<section class="card"><p class="desc">아직 공지가 없어요.</p></section>`;
     }
     if(tab==="events"){
@@ -737,11 +742,11 @@ async function viewNews(){
         const yes=rs.filter(r=>r.status==="참석").length, party=rs.filter(r=>r.party==="참석").length;
         const open=e.date>=today();
         return `<section class="card tight" data-eid="${e.id}" data-date="${esc(e.date)}">
-          <div class="lesson">${ymd(e.date)} ${esc(e.time||"")}${open?"":" · 지난 일정"}</div>
+          <div class="lesson">${ymd(e.date)} ${esc(e.time||"")}${open?"":", 지난 일정"}</div>
           <h3 style="margin-top:6px">${esc(e.title)}</h3>
           <div class="kv"><span>장소</span><b>${esc(e.place||"미정")}</b>${e.party?`<span>뒤풀이</span><b>${esc(e.party)}</b>`:""}${e.fee?`<span>참가비</span><b>${esc(e.fee)}</b>`:""}${e.account?`<span>입금 계좌</span><b>${esc(e.account)}</b>`:""}</div>
           ${e.desc?`<p class="body">${nl(e.desc)}</p>`:""}
-          <p class="hint">참석 ${yes}명${e.party?` · 뒤풀이 ${party}명`:""}</p>
+          <p class="hint">참석 ${yes}명${e.party?`, 뒤풀이 ${party}명`:""}</p>
           ${open?`<div class="field"><label class="l">참석</label><div class="chips">${["참석","불참","미정"].map(o=>`<span class="chip ${mine.status===o?"on":""}" data-rs="status" data-v="${o}">${o}</span>`).join("")}</div></div>
           ${e.party?`<div class="field"><label class="l">뒤풀이</label><div class="chips">${["참석","불참","미정"].map(o=>`<span class="chip ${mine.party===o?"on":""}" data-rs="party" data-v="${o}">${o}</span>`).join("")}</div></div>`:""}`:""}
         </section>`;
@@ -767,7 +772,7 @@ async function viewNews(){
           <div class="calgrid">${["일","월","화","수","목","금","토"].map((w,i)=>`<div class="cw${i===0?" sun":i===6?" sat":""}">${w}</div>`).join("")}${cells.join("")}</div>
           ${cm!==today().slice(0,7)?`<div class="row" style="margin-top:12px"><button class="btn sec sm" id="caltoday">이번 달로</button></div>`:""}
         </section>
-        <h3 style="margin:22px 0 0">${cmo}월 일정</h3>${list}`;
+        <h3 style="margin-top:44px">${cmo}월 일정</h3>${list}`;
       $("#calprev").onclick=()=>{ S.calM=shift(-1); viewNews(); };
       $("#calnext").onclick=()=>{ S.calM=shift(1); viewNews(); };
       if($("#caltoday")) $("#caltoday").onclick=()=>{ S.calM=null; viewNews(); };
@@ -800,15 +805,15 @@ async function viewNews(){
 async function viewBoard(){
   const cat = S.boardCat || "전체";
   app.innerHTML = header("커뮤니티","학회원끼리 묻고, 모이고, 나누는 곳이에요.")+`
-    <div class="seg">${["전체",...BOARDS].map(c=>`<a href="javascript:void 0" data-cat="${c}" class="${cat===c?"on":""}">${c}</a>`).join("")}</div>
+    <div class="seg">${["전체",...BOARDS].map(c=>`<a href="javascript:void 0" data-cat="${c}" class="${cat===c?"on":""}">${esc(JL(c))}</a>`).join("")}</div>
     <div class="row" style="margin-top:12px"><a class="btn pri" href="#post/new">글쓰기</a></div>
     <div id="plist"><div class="skel"></div></div>`+foot();
   $$("[data-cat]").forEach(a=>a.onclick=()=>{ S.boardCat=a.dataset.cat; viewBoard(); });
   try{
     const ps=(await load("posts",F.listPosts)).filter(p=>cat==="전체"||p.cat===cat);
     $("#plist").innerHTML = ps.length ? `<section class="card tight">${ps.map(p=>`<a class="li" href="#post/${p.id}">
-        <span class="badge">${esc(p.cat)}</span><b>${esc(p.title)}</b>
-        <small>${esc(p.anon?"익명":p.authorName)} · ${day(p.createdAt)}${p.comments?` · 댓글 ${p.comments}`:""}</small></a>`).join("")}</section>`
+        <span class="badge">${esc(JL(p.cat||""))}</span><b>${esc(p.title)}</b>
+        <small>${esc(jn(p.anon?"익명":p.authorName, day(p.createdAt), p.comments?`댓글 ${p.comments}`:""))}</small></a>`).join("")}</section>`
       : `<section class="card"><p class="desc">아직 글이 없어요. 첫 글을 남겨 보세요.</p></section>`;
   }catch(e){ $("#plist").innerHTML=`<section class="card"><p class="err" style="display:block">${authMsg(e)}</p></section>`; }
 }
@@ -844,9 +849,9 @@ async function viewPost(id){
     if(!p){ app.innerHTML=header("","")+`<section class="card"><p class="desc">지워진 글이에요.</p><div class="row"><a class="btn sec" href="#board">목록으로</a></div></section>`; return; }
     const cs=await F.listComments(id), mine=p.uid===myUid();
     app.innerHTML = header("","")+`<section class="card">
-      <span class="badge">${esc(p.cat)}</span>
+      <span class="badge">${esc(JL(p.cat||""))}</span>
       <h2 style="margin-top:8px">${esc(p.title)}</h2>
-      <p class="hint">${esc(p.anon?"익명":p.authorName)} · ${day(p.createdAt)}</p>
+      <p class="hint">${esc(jn(p.anon?"익명":p.authorName, day(p.createdAt)))}</p>
       <p class="body" style="margin-top:14px">${nl(p.body)}</p>
       <div class="row"><a class="btn sec sm" href="#board">목록</a>${mine?`<a class="btn sec sm" href="#post/edit:${p.id}">고치기</a>`:""}${mine||isExec()?`<button class="btn sec sm" id="pdel" style="color:var(--red)">지우기</button>`:""}</div>
     </section>
@@ -925,7 +930,7 @@ function viewL3(){
   app.innerHTML = header("","")+`<a class="back" href="#class">← 강의실</a>
   <div class="story">
     <section class="st hero">
-      <div class="lesson">3강 · 그날의 현장 돌아보기</div>
+      <div class="lesson">3강, 그날의 현장 돌아보기</div>
       <h2>10월 28일 저녁,<br>101호에 약 ${L3_INFO.attended}명이 모였어요</h2>
       <p>KUSC가 경영대학과 함께 연 첫 공개 행사였어요.<br>학회원뿐 아니라 직무가 궁금한 학우라면 누구나 신청할 수 있었어요.</p>
       ${ph("01","f","wide")}
@@ -972,27 +977,27 @@ function viewClass(){
         <polygon points="110,14 186,52 186,108 110,136 34,108 34,52" fill="none" stroke="var(--line)" stroke-width="2"/>
         <polygon points="110,40 160,62 160,98 110,114 60,98 60,62" fill="none" stroke="var(--line)" stroke-width="2"/>
         <polygon points="110,30 172,58 150,102 110,124 52,94 76,62" fill="rgba(3,107,63,.18)" stroke="var(--ku)" stroke-width="3" stroke-linejoin="round"/></svg></div>
-      <div class="lesson" style="margin-top:20px">1강 · 전략 직무 정의하기${ok(0)}</div>
+      <div class="lesson" style="margin-top:20px">1강, 전략 직무 정의하기${ok(0)}</div>
       <h2 style="margin-top:4px">직무 성향 진단</h2>
       <p class="desc">일상 속 상황 17개로 나의 역량 모양을 그리고, 여섯 전략 직무 중 어디와 닮았는지 확인해요.</p>
       <a class="go" href="${p.diag?"#growth":diagHref("new")}">${p.diag?"처음과 지금 비교하기":"진단 시작하기"}<b>→</b></a>
     </section>
     <section class="card lec">
       <div class="art" id="cast"></div>
-      <div class="lesson" style="margin-top:20px">2강 · 전략 직무 구조화하기${ok(1)}</div>
+      <div class="lesson" style="margin-top:20px">2강, 전략 직무 구조화하기${ok(1)}</div>
       <h2 style="margin-top:4px">전략 직무 시뮬레이션</h2>
       <p class="desc">디저트 브랜드 ‘하프’가 매각되기까지 7년. 회사가 커질 때마다 어떤 직무가 왜 필요해지는지 따라가요.</p>
       <a class="go" href="simulation.html" ${mark("l2")}>시뮬레이션 열기<b>→</b></a>
     </section>
     <section class="card lec l3">
-      <div class="lesson">3강 · 전략 직무 검증하기${ok(2)}</div>
+      <div class="lesson">3강, 전략 직무 검증하기${ok(2)}</div>
       <h2 style="margin-top:4px">여섯 직무 현직자 강연</h2>
       <p class="desc">10월 28일, 여섯 직무의 현직자 선배들과 학회원, 비학회원 약 ${L3_INFO.attended}명이 함께한 경영대학 공동 행사였어요.</p>
       <div class="spkmini">${L3_INFO.speakers.map(([j,n,c,lg])=>`<span><small>${esc(j)}</small>${esc(n)}<img src="img/logo/${lg}.png" alt="${esc(c)}" title="${esc(c)}"></span>`).join("")}</div>
       <a class="go" href="#l3" ${mark("l3")}>그날의 현장 돌아보기<b>→</b></a>
     </section>
     <section class="card lec">
-      <div class="lesson">4강 · 전략 직무 진입하기${ok(3)}</div>
+      <div class="lesson">4강, 전략 직무 진입하기${ok(3)}</div>
       <h2 style="margin-top:4px">서류 양식과 작성 요령</h2>
       <p class="desc">국문 이력서와 영문 레쥬메 양식, 그리고 옆에 펴 두고 보는 작성 요령이에요.</p>
       <div class="files">${FILES.map(f=>`<div class="file"><div class="ic ${f.ext==="DOC"?"doc":""}">${f.ext}</div>
@@ -1245,7 +1250,7 @@ async function viewFeedback(){
   const a=st.a, P=T.pages, page=P[st.p], num=fbNumber(a), vis=page.qs.filter(q=>shown(q,a));
   app.innerHTML = header("","")+`<section class="card" style="margin-top:22px">
     <div class="steps">${P.map((_,i)=>`<i class="${i<=st.p?"on":""}"></i>`).join("")}</div>
-    <div class="stepname">${st.p+1} / ${P.length} · ${esc(page.t)}</div>
+    <div class="stepname">${st.p+1} / ${P.length}, ${esc(page.t)}</div>
     ${st.p===0?`<h2>${esc(T.title)}</h2><p class="desc">${esc(T.intro)}</p>
       <ul class="fbnote">${T.notes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`
       :`<h2>${esc(page.t.replace(/^[A-Z]\.\s*/,""))}</h2>`}
@@ -1312,7 +1317,7 @@ function viewMe(){
     ${field("phone","휴대폰 번호",d.phone,{type:"tel",num:1})}
     <div class="field"><label class="l">학년</label>${chips("grade",GRADES,false,d)}</div>
     <div class="two">${field("age","나이",d.age,{num:1})}<div class="field"><label class="l">성별</label>${chips("gender",GENDERS,false,d)}</div></div>
-    ${field("major","주전공",d.major)}${field("major2","복수·부전공",d.major2)}
+    ${field("major","주전공",d.major)}${field("major2","복수와 부전공",d.major2)}
     <div class="field"><label class="l">관심 직무</label>${chips("jobs",[...JOBS,"아직 모르겠다"],true,d)}</div>
     <div class="field"><label class="l">준비 단계</label>${chips("stage",STAGES,false,d)}</div>
     <p class="err" id="err"></p><p class="ok" id="saved" style="display:none">저장했어요</p>
@@ -1333,7 +1338,7 @@ function viewMe(){
   </div>
   <section class="card">
     <h3>계정</h3>
-    ${p.viewAs?`<p class="desc">${esc(p.email||"이메일 정보 없음")}</p>`:`<p class="desc">${esc(S.user.email||"")} · ${provider}로 로그인</p>`}
+    ${p.viewAs?`<p class="desc">${esc(p.email||"이메일 정보 없음")}</p>`:`<p class="desc">${esc(S.user.email||"")}, ${provider}로 로그인</p>`}
     <p class="err" id="err3"></p>
     <div class="row"><button class="btn sec" id="out" ${p.viewAs?"disabled":""}>로그아웃</button><button class="btn sec" id="del" style="color:var(--red)" ${p.viewAs?"disabled":""}>회원 탈퇴</button></div>
     ${p.viewAs?`<p class="hint">마스터 보기에서는 이 학회원의 계정 버튼을 누를 수 없어요.</p>`:""}
@@ -1353,13 +1358,13 @@ function viewMe(){
 }
 
 /* ───────── 임원진 공간 ───────── */
-const EXEC_TABS = [["dash","현황"],["roster","명단·요청"],["members","회원·회비"],["post","공지·일정"],["money","재정"],["minutes","회의록"],["fb","강의 후기"],["growth","성장 기록"],["system","운영 체계"]];
+const EXEC_TABS = [["dash","현황"],["roster","명단과 요청"],["members","회원과 회비"],["post","공지와 일정"],["money","재정"],["minutes","회의록"],["fb","강의 후기"],["growth","성장 기록"],["system","운영 체계"]];
 const ADMIN_TABS = ["fb","growth"];
 async function viewExec(){
   if(!S.role){ location.hash="#home"; return; }
   const tab = route().arg || "dash";
   app.innerHTML = header("운영실","")+`<div class="seg scrollx">${EXEC_TABS.filter(([k])=>!ADMIN_TABS.includes(k)||S.role==="admin").map(([k,t])=>`<a href="#exec/${k}" class="${tab===k?"on":""}">${t}</a>`).join("")}</div>
-    ${S.role!=="exec"||S.ownProf?"":`<div class="notice">아직 학회원 가입을 하지 않은 임원진 계정이에요. 명단·요청 탭에서 명단을 올린 뒤 <a href="#join" style="color:inherit;font-weight:800">학회원 사이트에서 가입하면</a> 내 공간, 소식, 커뮤니티도 쓸 수 있어요.</div>`}
+    ${S.role!=="exec"||S.ownProf?"":`<div class="notice">아직 학회원 가입을 하지 않은 임원진 계정이에요. 명단과 요청 탭에서 명단을 올린 뒤 <a href="#join" style="color:inherit;font-weight:800">학회원 사이트에서 가입하면</a> 내 공간, 소식, 커뮤니티도 쓸 수 있어요.</div>`}
     <div id="xbody"><div class="skel"></div></div>`+foot();
   const box=$("#xbody");
   const err=e=>{ box.innerHTML=`<section class="card"><p class="err" style="display:block">${authMsg(e)}</p></section>`; };
@@ -1421,8 +1426,8 @@ async function xRoster(box){
   <section class="card">
     <h2>가입 요청 <span class="badge ${reqs.length?"ku":""}">${reqs.length}</span></h2>
     <p class="desc">명단에 없어서 가입하지 못한 사람들이에요. 학회원이 맞으면 '명단에 추가'를 누르세요. 본인이 '확인하기'를 누르면 가입이 이어져요.</p>
-    ${reqs.map(r=>{ const added=roster.some(x=>x.id===F.rosterId(r.sid,r.name)); return `<div class="file"><div class="t"><b>${esc(r.name)} · ${esc(r.sid)}</b><small>${esc(r.phone)} · ${esc(r.major||"")} · ${esc(r.email||"")}${r.msg?` · "${esc(r.msg)}"`:""}</small></div>
-      ${added?`<span class="badge ku">명단 추가됨 · 본인 가입 대기</span>`:`<button class="btn pri sm" data-acc="${r.uid}">명단에 추가</button><button class="btn sec sm" data-rej="${r.uid}">거절</button>`}</div>`; }).join("")||`<p class="desc muted" style="margin-top:8px">대기 중인 요청이 없어요.</p>`}
+    ${reqs.map(r=>{ const added=roster.some(x=>x.id===F.rosterId(r.sid,r.name)); return `<div class="file"><div class="t"><b>${esc(r.name)}, ${esc(r.sid)}</b><small>${esc(jn(r.phone, r.major, r.email, r.msg?`"${r.msg}"`:""))}</small></div>
+      ${added?`<span class="badge ku">명단 추가됨, 본인 가입 대기</span>`:`<button class="btn pri sm" data-acc="${r.uid}">명단에 추가</button><button class="btn sec sm" data-rej="${r.uid}">거절</button>`}</div>`; }).join("")||`<p class="desc muted" style="margin-top:8px">대기 중인 요청이 없어요.</p>`}
   </section>
   <section class="card">
     <h2>한 명 추가하기</h2>
@@ -1528,7 +1533,7 @@ async function xPost(box){
   if(evs.length){
     const blocks = await Promise.all([...evs].sort((a,b)=>b.date.localeCompare(a.date)).map(async e=>{ const rs=await F.listRsvp(e.id);
       const by=k=>rs.filter(r=>r.status===k).map(r=>esc(r.name)).join(", ")||"-";
-      return `<div class="evx"><div class="file" style="border:0"><div class="t"><b>${esc(e.title)}</b><small>${ymd(e.date)} ${esc(e.time||"")} · ${esc(e.place||"")}</small></div>
+      return `<div class="evx"><div class="file" style="border:0"><div class="t"><b>${esc(e.title)}</b><small>${ymd(e.date)} ${esc(e.time||"")}, ${esc(e.place||"")}</small></div>
         <button class="btn sec sm" data-ecsv="${e.id}">참석 CSV</button><button class="link" data-edel="${e.id}">지우기</button></div>
         <div class="kv"><span>참석 ${rs.filter(r=>r.status==="참석").length}</span><b>${by("참석")}</b><span>미정</span><b>${by("미정")}</b><span>불참</span><b>${by("불참")}</b>
         ${e.party?`<span>뒤풀이</span><b>${rs.filter(r=>r.party==="참석").map(r=>esc(r.name)).join(", ")||"-"}</b>`:""}</div></div>`; }));
@@ -1550,7 +1555,7 @@ async function xMoney(box){
     ${field("li","항목","",{ph:m.type==="수입"?"예: 2026-2 회비 (12명)":"예: 3강 연사 다과"})}${field("ln","메모","",{opt:"선택",ph:"영수증 위치 등"})}
     <p class="err" id="err"></p><div class="row"><button class="btn pri" id="ladd">기록 올리기</button></div>
   </section>
-  <section class="card"><h2>올린 기록</h2>${L.map(x=>`<div class="file"><div class="t"><b>${esc(x.date)} · ${esc(x.item)}</b><small>${esc(x.type)} ${won(x.amount)}${x.note?` · ${esc(x.note)}`:""}</small></div><button class="link" data-ldel="${x.id}">지우기</button></div>`).join("")||`<p class="desc">없음</p>`}</section>
+  <section class="card"><h2>올린 기록</h2>${L.map(x=>`<div class="file"><div class="t"><b>${esc(x.date)}, ${esc(x.item)}</b><small>${esc(x.type)} ${won(x.amount)}${x.note?`, ${esc(x.note)}`:""}</small></div><button class="link" data-ldel="${x.id}">지우기</button></div>`).join("")||`<p class="desc">없음</p>`}</section>
   <section class="card"><h3>재정 계획</h3>
     ${tbu("혁신지원금","지원 시기와 방식 조사 후 확보 계획 (최우선 과제)")}
     ${tbu("행사별 예산안","조달 → 배분 → 정산 순서로 행사마다 예산을 미리 세우기")}
@@ -1687,7 +1692,7 @@ function xSystem(box){
     <h2>이 공간에 채워 갈 것</h2>
     <div class="tbus">
       ${tbu("업무 목록과 WBS","임원진 공동 작성본을 올리고 진행 상태를 여기서 관리")}
-      ${tbu("조직과 R&R","학술, 대외협력, 운영·재무, 브랜딩 등 직책별 역할과 정원")}
+      ${tbu("조직과 R&R","학술, 대외협력, 운영과 재무, 브랜딩 등 직책별 역할과 정원")}
       ${tbu("보고 체계","회장 단일 창구 또는 국장 직접 소통, 지도교수 보고 방식")}
       ${tbu("선발 기준과 절차","소수 정예 기준의 서류, 면접, 일정")}
       ${tbu("활동과 수료 기준","회비, 최소 참여 횟수, 미충족 시 기준")}
@@ -1699,7 +1704,7 @@ function xSystem(box){
   <section class="card">
     <h3>지금 이 사이트로 이미 되는 것</h3>
     <ul class="dl">
-      <li>학회원 DB: 명단과 가입 정보 (회원·회비 탭의 연락망 CSV)</li>
+      <li>학회원 DB: 명단과 가입 정보 (회원과 회비 탭의 연락망 CSV)</li>
       <li>정산: '정산' 공지 고정과 일정별 입금 계좌, 회비 납부 체크</li>
       <li>뒤풀이: 일정에 뒤풀이 장소를 미리 적고 참석 응답 받기</li>
       <li>재정 투명성: 재정 기록을 학회원 모두에게 공개</li>
@@ -1715,7 +1720,7 @@ async function render(){
   window.onscroll=null; document.body.style.overflow="";
   if(MODE==="exec") return renderExecDoor();
   if(r==="main" || !S.user && r!=="about") return viewLanding();   /* 사이트 첫 화면은 누구에게나 홈페이지 */
-  app.className="wrap";
+  app.className="pg";
   if(r==="about") return viewAbout();
   if(r==="exec"){ if(S.role) return viewExec(); location.hash="#home"; return; }
   if(!S.prof){
@@ -1762,7 +1767,7 @@ document.addEventListener("change",async e=>{ if(e.target && e.target.id==="vas"
 
 /* 운영실(admin.html) 입구: 임원진 계정만 통과 */
 function renderExecDoor(){
-  app.className="wrap";
+  app.className="pg";
   if(!S.user){
     app.innerHTML = header("","")+`<section class="card gate" id="sheetcard" style="margin-top:22px"></section>`+foot();
     return renderLogin();

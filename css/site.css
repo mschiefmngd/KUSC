@@ -825,3 +825,83 @@ html{overflow-x:clip}
   .L-pn,.L-ppl,.L-tri{grid-template-columns:minmax(0,1fr)}.L-pn{gap:40px}
 }
 @media (prefers-reduced-motion:reduce){.inl,.L-mq div{animation:none!important}}
+
+/* ═════════════ 안쪽 페이지 공통 틀 (강의실, 소식, 커뮤니티, 내 정보, 운영실) ═════════════
+   어두운 머리 띠 → 밑줄 탭 → 흰 띠가 위아래로 쌓이는 구조. 상자 대신 띠와 선 */
+main.pg{max-width:none;padding:0 0 96px;--gut:max(20px,calc((100% - 1040px)/2))}
+main.pg>*{margin-left:var(--gut);margin-right:var(--gut)}
+main.pg>div[id]{margin-left:0;margin-right:0}
+main.pg>div[id]>*{margin-left:var(--gut);margin-right:var(--gut)}
+/* 머리 띠 */
+.pg-hero{background:var(--ink);color:#fff;position:relative;overflow:hidden;margin:0!important;padding:clamp(52px,8vw,112px) var(--gut) clamp(40px,5.5vw,72px)}
+.pg-hero::after{content:"";position:absolute;right:-12vw;top:-30vw;width:62vw;height:62vw;max-width:900px;max-height:900px;border-radius:50%;background:radial-gradient(circle,rgba(11,107,67,.55),transparent 62%);pointer-events:none}
+.pg-hero.ex{background:#063524}.pg-hero.ex::after{background:radial-gradient(circle,rgba(61,190,132,.32),transparent 62%)}
+.pgw{position:relative;z-index:1}
+.pg-hero h1{color:#fff;margin:0;font-size:clamp(46px,7.4vw,108px);font-weight:800;letter-spacing:-.065em;line-height:.96}
+.pg-hero .lead{color:var(--tx3);font-size:clamp(17px,1.6vw,20px);margin-top:20px;max-width:34em;line-height:1.55}
+/* 밑줄 탭 */
+main.pg>.seg{position:sticky;top:62px;z-index:30;margin:0;padding:0 var(--gut);background:#fff;border-bottom:1px solid var(--line);gap:30px}
+main.pg>.seg a{background:none;box-shadow:none;border-radius:0;padding:19px 0 16px;font-size:16.5px;font-weight:700;color:var(--mute);border-bottom:3px solid transparent}
+main.pg>.seg a:hover{color:var(--ink)}
+main.pg>.seg a.on{background:none;color:var(--ink);border-bottom-color:var(--ink)}
+.pg-hero.ex~.seg a.on{border-bottom-color:var(--ku);color:var(--ku)}
+/* 흰 띠 */
+main.pg>section.card,main.pg>div[id]>section.card:not(.tight),main.pg>.grid,main.pg>div[id]>.grid{margin:0!important;max-width:none;border-radius:0;border:0;border-top:1px solid var(--line);background:#fff;padding:clamp(40px,5.5vw,76px) var(--gut)}
+main.pg>.pg-hero+section.card,main.pg>.pg-hero+.grid,main.pg>.seg+div[id]>:first-child,main.pg>.viewas+section.card{border-top:0}
+main.pg>.grid,main.pg>div[id]>.grid{gap:0 clamp(28px,4vw,56px)}
+main.pg .grid>.card{background:transparent;border:0;border-top:2px solid var(--ink);border-radius:0;padding:22px 0 8px;box-shadow:none}
+main.pg .grid>.card+.card{margin-top:0}
+main.pg>div[id]>h3{margin-top:40px}
+/* 띠 안 글자 */
+main.pg .card h2{font-size:clamp(28px,3.4vw,44px);font-weight:800;letter-spacing:-.055em;line-height:1.08}
+main.pg .grid>.card h2,main.pg .card.tight h2{font-size:clamp(22px,2.2vw,28px);letter-spacing:-.045em}
+main.pg .card h3{font-size:clamp(19px,1.8vw,22px)}
+main.pg .card .lesson{font-size:15px;margin-bottom:10px}
+main.pg .card .desc{font-size:17px;line-height:1.65}
+main.pg .card .desc+.desc{margin-top:10px}
+/* 목록 줄 (소식, 글 목록) */
+main.pg .card.tight{background:transparent;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:22px 0;box-shadow:none}
+main.pg .card.tight+.card.tight{margin-top:0}
+main.pg>div[id]>.card.tight:first-child{margin-top:28px;border-top:2px solid var(--ink)}
+main.pg>.row{margin-top:28px}
+main.pg>.foot{margin-top:56px}
+main.pg>.viewas{margin-top:16px}
+main.pg>.skel{margin-top:40px}
+/* 숫자 칸 */
+main.pg .stat{gap:0;border-top:2px solid var(--ink);margin-top:22px}
+main.pg .stat div{background:transparent;border-radius:0;padding:16px 16px 18px 0}
+main.pg .stat div+div{padding-left:16px;border-left:1px solid var(--line)}
+main.pg .stat small{font-size:14px;color:var(--sub);font-weight:600}
+main.pg .stat b{display:block;font-size:clamp(26px,3vw,38px);font-weight:800;letter-spacing:-.05em;margin-top:4px}
+/* 표: 화면이 좁으면 표만 옆으로 밀림 */
+main.pg .tbl{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:15px;margin-top:18px;border-top:2px solid var(--ink)}
+main.pg .tbl th{font-size:13.5px;color:var(--sub);padding:12px 12px 12px 0}
+main.pg .tbl td{padding:14px 12px 14px 0}
+/* 강의실 */
+main.pg .card.lec{min-height:0}
+/* 3강 이야기 */
+main.pg>.back{display:inline-block;margin-top:28px;font-weight:700}
+main.pg .story .st{border-radius:0;margin-top:0;border-top:1px solid var(--line);padding:clamp(36px,5vw,64px) 0;background:transparent;box-shadow:none}
+main.pg .story .st.next{background:var(--ink);padding:clamp(36px,5vw,64px) clamp(22px,4vw,48px);border-radius:24px;margin-top:24px}
+main.pg .story .st h2{font-size:clamp(26px,3.2vw,40px);letter-spacing:-.05em;line-height:1.2;font-weight:800}
+@media (max-width:900px){
+  main.pg{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+  main.pg>.seg{top:54px;gap:24px}
+  main.pg>.seg a{font-size:15.5px;padding:16px 0 13px}
+  main.pg>.grid,main.pg>div[id]>.grid{grid-template-columns:minmax(0,1fr);gap:28px}
+  main.pg .stat{grid-template-columns:repeat(2,minmax(0,1fr))}
+  main.pg .stat div:nth-child(2n+1){padding-left:0;border-left:0}
+  main.pg .stat div:nth-child(n+3){border-top:1px solid var(--line)}
+  main.pg .stat.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  main.pg .stat.three div:nth-child(n){border-top:0;padding-left:12px;border-left:1px solid var(--line)}
+  main.pg .stat.three div:first-child{padding-left:0;border-left:0}
+  .viewas{font-size:13px}
+}
+main.pg .stat b{white-space:nowrap}
+@media (max-width:900px){
+  main.pg .tbl td,main.pg .tbl th{white-space:nowrap}
+  main.pg .stat.three b{font-size:clamp(19px,5.6vw,26px)}
+  main.pg .card h2{font-size:clamp(26px,7.4vw,34px)}
+}
+@media (max-width:520px){main.pg .stat.three b{font-size:clamp(17px,5.2vw,22px)}main.pg .stat.three div{padding-left:10px;padding-right:6px}}
+main.pg .badge:empty{display:none}
