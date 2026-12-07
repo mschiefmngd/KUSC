@@ -425,8 +425,8 @@ function viewLanding(){
      <div><h3>목표와 기록</h3><p>학기 초에 세운 목표를 기록으로 쌓고, 그 기록이 레쥬메의 재료가 돼요.</p></div>
      <div><h3>공지와 일정, 커뮤니티</h3><p>행사 참석 응답부터 스터디 모집까지 한곳에서 해요.</p></div></div>
      <div style="margin-top:28px"><button class="L-cta g" data-login>${inLabel}</button></div></div>
-    <div class="L-duo"><div class="mc gl" style="background:${JOBVIS.CONS.c};transform:rotate(-6deg)">${pat(JOBVIS.CONS.a,320,202,250,70,116,1.35)}<span class="mc-t">KUSC<small>${TERM} 정회원</small></span><span><span class="mc-n">학회원</span><span class="mc-b"><span>전공<b>학년</b></span><span class="r"><span>가장 닮은 직무</span><b>경영컨설팅</b></span></span></span></div>
-     <div class="mc gl" style="background:${JOBVIS.VC.c};transform:rotate(5deg) translate(12%,-14%)">${pat(JOBVIS.VC.a,320,202,250,70,116,1.35)}<span class="mc-t">KUSC<small>${TERM} 정회원</small></span><span><span class="mc-n">학회원</span><span class="mc-b"><span>전공<b>학년</b></span><span class="r"><span>가장 닮은 직무</span><b>VC</b></span></span></span></div></div>
+    <div class="L-duo"><div class="mc gl" style="background:${JOBVIS.CONS.c};transform:rotate(-6deg)">${pat(JOBVIS.CONS.a,320,202,250,70,116,1.35)}<span class="mc-t">KUSC<small>${TERM} 정회원</small></span><span><span class="mc-n">한도윤</span><span class="mc-b"><span>경영학과<b>3학년</b></span><span class="r"><span>가장 닮은 직무</span><b>경영컨설팅</b></span></span></span></div>
+     <div class="mc gl" style="background:${JOBVIS.VC.c};transform:rotate(5deg) translate(12%,-14%)">${pat(JOBVIS.VC.a,320,202,250,70,116,1.35)}<span class="mc-t">KUSC<small>${TERM} 정회원</small></span><span><span class="mc-n">윤서진</span><span class="mc-b"><span>경제학과<b>2학년</b></span><span class="r"><span>가장 닮은 직무</span><b>VC</b></span></span></span></div></div>
   </div></section>
 
   <section class="L-sec"><div class="L-w"><h2 class="L-h2">학회를 함께<br>꾸리는 사람들</h2>
