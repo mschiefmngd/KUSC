@@ -255,7 +255,23 @@ function pat(v, W, H, cx, cy, sc, op, n){
 }
 const AXV = a => (Array.isArray(a)&&a.length===6) ? a.map(x=>Math.max(6,Math.min(50,Number(x)||0))) : [30,30,30,30,30,30];
 /* 내 회원증 앞면 */
+/* 마스터(강사) 카드: 학회원 회원증과 따로. 진단은 테스트용이라 카드에 쓰지 않고, 직무는 경영컨설팅으로 고정 */
+const MASTER_AX = JOBVIS.CONS.a;
+function masterCard(p){
+  return `<div class="mc mc-master gl">${pat(MASTER_AX,320,202,250,70,116,1.1)}
+    <span class="mc-t">KUSC<small>MASTER</small></span>
+    <span><span class="mc-n">${esc(p.name||"")}</span>
+    <span class="mc-b"><span>강사<b>전략 직무 진출 커리큘럼</b></span>
+      <span class="r"><span>직무</span><b>경영컨설턴트</b></span></span></span></div>`;
+}
+function masterCardBack(p){
+  const rows=[["역할","강사, 커리큘럼 설계"],["직무","경영컨설팅"],["권한","운영실 전체"],["카드","마스터 전용"]];
+  return `<div class="mc mc-back mc-master gl">${pat(MASTER_AX,320,202,250,70,116,.4)}
+    <span class="mc-t">KUSC<small>${esc(p.name||"")}</small></span>
+    <span class="mc-rows">${rows.map(r=>`<span><small>${r[0]}</small><b>${esc(r[1])}</b></span>`).join("")}</span></div>`;
+}
 function memberCard(p){
+  if(p.master) return masterCard(p);
   const dg=p.diag, k=dg&&dg.fit, a=AXV(dg&&dg.a);
   return `<div class="mc gl" style="background:${jobColor(k)}">${pat(a,320,202,250,70,116,1.35)}
     <span class="mc-t">KUSC<small>${TERM} ${p.master?"마스터":"정회원"}</small></span>
@@ -265,6 +281,7 @@ function memberCard(p){
 }
 /* 뒷면: 내 정보 요약 */
 function memberCardBack(p){
+  if(p.master) return masterCardBack(p);
   const dg=p.diag, best=dg?AXES[dg.a.indexOf(Math.max(...dg.a))]:"";
   const rows=[["전공",[p.major,p.major2].filter(Boolean).join(", ")||"-"],["희망 직무",(p.jobs||[]).map(JL).join(", ")||(dg&&dg.want&&dg.want!=="NONE"?JOBNAME[dg.want]:"-")],
     ["가장 강한 역량",best||"진단 전"],["진단한 날",dg?day(p.diagAt||dg.ts)||"-":"-"]];
@@ -290,7 +307,7 @@ function setNav(){
   if(inExec()) items=`<a href="${MODE==="exec"?"./#home":"#home"}">${navSvg("home")}<span>학회원 사이트로</span></a>${S.user?`<a href="#" data-out>${navSvg("me")}<span>로그아웃</span></a>`:""}`;
   else if(isMember()) items=[["home","내 공간"],["class","강의실"],["news","소식"],["board","커뮤니티"],["me","내 정보"]].concat(S.role?[["exec","운영실"]]:[])
     .map(([k,t])=>`<a href="#${k}" class="${on(k)}">${navSvg(k)}<span>${t}</span></a>`).join("");
-  const p=S.prof, av=p?`<span class="gav" style="background:${jobColor(p.diag&&p.diag.fit)}">${pat(AXV(p.diag&&p.diag.a),40,40,20,20,22,1.3,8)}</span>`:"";
+  const p=S.prof, av=!p?"":p.master?`<span class="gav mc-master">${pat(MASTER_AX,40,40,20,20,22,1.3,8)}</span>`:`<span class="gav" style="background:${jobColor(p.diag&&p.diag.fit)}">${pat(AXV(p.diag&&p.diag.a),40,40,20,20,22,1.3,8)}</span>`;
   g.innerHTML=`<div class="gw"><a class="gbrand" href="${inExec()?"#exec":"#"}" aria-label="KUSC 홈페이지"><b>KUSC</b>${inExec()?"<span>운영실</span>":""}</a>
     ${items?`<nav class="gtabs ${isMember()&&!inExec()?"mob":""}" aria-label="메뉴">${items}</nav>`:""}
     ${p&&!inExec()?`<a class="gme" href="#me"><span>${esc(p.name||"")}</span>${av}</a>`:""}</div>`;
@@ -647,7 +664,7 @@ async function viewHome(){
   <section class="M-hero"><i class="L-grain"></i><i class="L-glow"></i><div class="mw">
     <div class="M-hg"><div><p class="M-k"><i></i>${kicker}</p><h1>${esc(p.name)} 님,<br><span id="todoH">반가워요.</span></h1>
       <a class="M-todo" id="todo" href="#home" hidden></a></div>
-      <div class="flipw"><button class="flip" id="flip" aria-label="회원증 뒤집기">${memberCard(p)}${memberCardBack(p)}</button><p class="fcap">회원증을 누르면 뒷면에 내 정보가 나와요</p></div></div>
+      <div class="flipw"><button class="flip" id="flip" aria-label="회원증 뒤집기">${memberCard(p)}${memberCardBack(p)}</button><p class="fcap">${p.master?"마스터 카드예요. 누르면 뒷면이 나와요":"회원증을 누르면 뒷면에 내 정보가 나와요"}</p></div></div>
     <div class="M-stat">
       <div><small>다음 일정</small><b id="stEv">-</b><span id="stEvT">불러오는 중</span></div>
       <div><small>들은 강의</small><b id="stLec">-</b><span id="stLecT">불러오는 중</span></div>
@@ -656,7 +673,7 @@ async function viewHome(){
     </div></div></section>
 
   ${dg?`<section class="M-sec"><div class="mw M-dg">
-    <div><p class="M-lab">1강 내 역량 진단, ${day(firstTs)}${nHist>1?`, 지금까지 ${nHist}번`:""}</p><div class="M-job">${esc(JOBNAME[dg.fit]||dg.fit)}</div>${matchBadge(dg)}
+    <div><p class="M-lab">${p.master?"화면 확인용 테스트 진단, 마스터 카드에는 쓰지 않아요":`1강 내 역량 진단, ${day(firstTs)}`}${nHist>1?`, 지금까지 ${nHist}번`:""}</p><div class="M-job">${esc(JOBNAME[dg.fit]||dg.fit)}</div>${matchBadge(dg)}
       <div class="M-facts"><div><small>내가 원했던 직무</small><b>${esc(JOBNAME[dg.want]||dg.want)}</b></div><div><small>가장 강한 역량</small><b>${esc(best)}</b></div></div>
       <div class="M-acts">${nHist>1?`<a class="M-pill grn" href="#growth">처음과 지금 비교하기</a>`:`<a class="M-pill grn" href="${diagHref("new")}">학기말 진단하고 비교하기</a>`}<a class="M-pill o" href="${diagHref("view")}">결과 자세히 보기</a></div></div>
     <div><div class="M-ax">${AXES.map((t,i)=>{ const v=dg.a[i], L=LEVEL(v), s=L.includes("강점");
