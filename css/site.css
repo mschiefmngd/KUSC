@@ -1058,3 +1058,7 @@ main.pg .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media (max-width:900px){.L-duo{padding:8% 6% 12%}.L-duo .mc{width:86%}.L-duo .mc+.mc{margin-top:-6%}}
 /* 넓은 화면: 여섯 장이 한 줄에 딱 들어가도록 카드 폭을 화면에 맞춤 (양옆 여백 똑같이) */
 @media (min-width:1540px){.L-rail .jc{flex:0 0 min(300px,calc((100vw - 2*max(20px,4vw) - 5*18px)/6));width:auto}}
+/* 큰 숫자(36명, 8회, 약 70명): 칸 폭에 맞춰 글자 크기를 정해서 "명"이 다음 줄로 떨어지지 않게 */
+.L-pn>div{container-type:inline-size;min-width:0}
+.L-pn b{white-space:nowrap;font-size:clamp(72px,10vw,200px)}
+@supports (font-size:1cqi){.L-pn b{font-size:min(200px,54cqi)}}
