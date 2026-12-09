@@ -755,6 +755,8 @@ main.land2{max-width:none;padding:0;background:#fff;color:var(--ink);--L-ink:#0B
 .L-jh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:4vw;align-items:end}
 .L-rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:max(20px,4vw);padding:44px max(20px,4vw) 8px;scrollbar-width:none}
 .L-rail::-webkit-scrollbar{display:none}
+/* 넓은 화면에서 카드가 다 들어가면 가운데 정렬, 넘치면 왼쪽부터 넘겨 보기 */
+.L-rail>:first-child{margin-left:auto}.L-rail>:last-child{margin-right:auto}
 .jc{flex:0 0 clamp(240px,24vw,310px);scroll-snap-align:start}
 .fc{display:block;width:100%;perspective:1400px;text-align:left;border-radius:20px;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit}
 .fin{display:block;position:relative;aspect-ratio:1/1.5;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.2,.7,.2,1)}
@@ -1054,3 +1056,5 @@ main.pg .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media (max-width:820px){.scrqr{grid-template-columns:minmax(0,1fr);gap:24px;padding:24px 20px 40px;align-content:start}.scrqr-r{order:-1}.scrqr-box{width:min(86vw,420px)}}
 /* 첫 화면 예시 회원증 두 장: 휴대폰에서 오른쪽으로 삐져나가지 않게 */
 @media (max-width:900px){.L-duo{padding:8% 6% 12%}.L-duo .mc{width:86%}.L-duo .mc+.mc{margin-top:-6%}}
+/* 넓은 화면: 여섯 장이 한 줄에 딱 들어가도록 카드 폭을 화면에 맞춤 (양옆 여백 똑같이) */
+@media (min-width:1540px){.L-rail .jc{flex:0 0 min(300px,calc((100vw - 2*max(20px,4vw) - 5*18px)/6));width:auto}}
