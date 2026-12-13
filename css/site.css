@@ -1062,3 +1062,25 @@ main.pg .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .L-pn>div{container-type:inline-size;min-width:0}
 .L-pn b{white-space:nowrap;font-size:clamp(72px,10vw,200px)}
 @supports (font-size:1cqi){.L-pn b{font-size:min(200px,54cqi)}}
+
+/* ═════ 글자 깨짐 일괄 정리 (자동 점검 결과 반영) ═════ */
+/* 한 학기 흐름: "09월 초", "09~11월"처럼 숫자와 단위가 한 덩어리로, 칸 폭에 맞춘 크기 */
+.L-months .m{white-space:nowrap}
+@media (min-width:901px){
+  .L-months>div{container-type:inline-size;min-width:0}
+  .L-months .m{font-size:clamp(40px,7vw,104px)}
+  @supports (font-size:1cqi){.L-months .m{font-size:min(104px,40cqi)}}
+}
+@media (max-width:900px){.L-months>div,.L-months>div+div{grid-template-columns:150px minmax(0,1fr)}.L-months .m{font-size:52px}}
+.L-months h3{text-wrap:balance}
+/* 맨 아래 큰 KUSC. 글자: 칸을 넘지 않게 */
+.L-w:has(>.L-wm){container-type:inline-size}
+@supports (font-size:1cqi){.L-wm{font-size:min(440px,36cqi)}}
+/* 숫자 칸(재정 합계 등): 칸 폭에 맞춰 줄이고 한 줄로 */
+main.pg .stat>div{container-type:inline-size;min-width:0}
+@supports (font-size:1cqi){main.pg .stat b{font-size:min(38px,17cqi)}}
+/* 짧은 값은 줄바꿈하지 않음 */
+.kv span,.badge,.gpill,.chip,.btn,.M-tag,.att-s{white-space:nowrap}
+.kv{grid-template-columns:auto 1fr}
+@supports (font-size:1cqi){main.pg .stat.three b,main.pg .stat b{font-size:min(38px,17cqi)}}
+@media (min-width:901px){.L-months h3{font-size:clamp(17px,1.6vw,21px)}}

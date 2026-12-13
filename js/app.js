@@ -1367,8 +1367,8 @@ function viewMe(){
     </section>
     <section class="card">
       <h3>앱처럼 쓰기</h3>
-      <p class="desc">${ios?"사파리 아래 <b>공유 버튼(네모에 화살표)</b>을 누르고 <b>홈 화면에 추가</b>를 고르면 앱처럼 열려요."
-        :"크롬 오른쪽 위 <b>⋮ 메뉴</b>에서 <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 고르면 앱처럼 열려요."}</p>
+      <p class="desc">${ios?"사파리 아래 <b>공유 버튼(네모에 화살표)</b>을 누르고 <b>홈&nbsp;화면에&nbsp;추가</b>를 고르면 앱처럼 열려요."
+        :"크롬 오른쪽 위 <b>⋮ 메뉴</b>에서 <b>앱&nbsp;설치</b> 또는 <b>홈&nbsp;화면에&nbsp;추가</b>를 고르면 앱처럼 열려요."}</p>
       <div class="row" id="instwrap" style="display:none"><button class="btn sec sm" id="inst">지금 설치하기</button></div>
     </section>
   </div>
