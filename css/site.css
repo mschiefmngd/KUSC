@@ -1084,3 +1084,11 @@ main.pg .stat>div{container-type:inline-size;min-width:0}
 .kv{grid-template-columns:auto 1fr}
 @supports (font-size:1cqi){main.pg .stat.three b,main.pg .stat b{font-size:min(38px,17cqi)}}
 @media (min-width:901px){.L-months h3{font-size:clamp(17px,1.6vw,21px)}}
+/* 아주 작은 휴대폰(폭 360px 이하) */
+@media (max-width:360px){
+  .L-months>div,.L-months>div+div{grid-template-columns:118px minmax(0,1fr);gap:12px}
+  .L-months .m{font-size:42px}
+  .L-months h3{font-size:18px}
+}
+.stat small,.att-big small{white-space:nowrap}
+@media (max-width:360px){main.pg .stat small{font-size:12px;letter-spacing:-.02em}}
